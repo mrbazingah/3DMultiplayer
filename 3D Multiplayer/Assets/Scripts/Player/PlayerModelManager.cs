@@ -334,7 +334,6 @@ public class PlayerModelManager : NetworkBehaviour
         AudioManager.Instance.PlaySfx(AudioManager.Instance.propSwapSfx, transform);
     }
 
-    // Sets layer on each child of an object
     public void SetLayerRecursively(GameObject obj, int layer)
     {
         if (obj == ownerGunModel) { return; }
@@ -347,7 +346,6 @@ public class PlayerModelManager : NetworkBehaviour
         }
     }
 
-    // Uses the previous and current model's collider's lowest point to calculate the distance between them and moves the player to allign to the ground
     void AlignPlayerToGround(Collider previousCollider, Collider newCollider)
     {
         float previousLowPoint = previousCollider.bounds.min.y;
@@ -378,12 +376,10 @@ public class PlayerModelManager : NetworkBehaviour
     {
         if (!IsOwner || !canSwap || myMovement.IsInputBlocked()) { return; }
 
-        // Assigns prop's model or player's model before locking it
         Transform modelTransform = currentPropModel != null ? currentPropModel.transform : defaultVisuals.transform;
         ToggleLockServerRpc(modelTransform.rotation);
     }
 
-    // Server RPC to toggle lock rotation and save the current rotation if locking
     [Rpc(SendTo.Server)]
     public void ToggleLockServerRpc(Quaternion currentRotation, bool changeState = true)
     {
@@ -409,18 +405,14 @@ public class PlayerModelManager : NetworkBehaviour
         return isLocked ? "Unlock rotation" : "Lock rotation";
     }
 
-    // Runs on every client and not just the owner, otherwise other players wouldn't see the locked rotation or the snap back
     void LateUpdate()
     {
         LockRotation();
-
-        // Runs after LockRotation() so the model root is already facing where it should be this frame
         ApplySpineLean();
     }
 
     void LockRotation()
     {
-        // Uses the rotation assigned when locked or player's current rotation
         Quaternion targetRotation = lockRotation.Value ? savedRotation.Value : myMovement.GetPlayerRotation();
 
         if (currentPropModel != null)
@@ -437,7 +429,6 @@ public class PlayerModelManager : NetworkBehaviour
     {
         if (spineRestRotations == null) { return; }
 
-        // The humanoid mesh is hidden while a prop model is active so there is nothing to bend
         if (currentPropType.Value != Prop.PropType.None) { return; }
 
         float target = myMovement.GetSpinePitch().Value;
@@ -446,7 +437,6 @@ public class PlayerModelManager : NetworkBehaviour
             target = -target;
         }
 
-        // Smooths toward the target so the send threshold isn't visible as steps
         smoothedSpinePitch = Mathf.Lerp(smoothedSpinePitch, target, Time.deltaTime * spineSmoothSpeed);
 
         for (int i = 0; i < spineBones.Length; i++)
@@ -456,7 +446,6 @@ public class PlayerModelManager : NetworkBehaviour
 
             float angle = smoothedSpinePitch * GetSpineWeight(i);
 
-            // Imported bones rarely have a usable local axis, so the model's right vector is converted into the bone's parent space
             Vector3 axis = bone.parent.InverseTransformDirection(defaultVisuals.transform.right);
             bone.localRotation = Quaternion.AngleAxis(angle, axis) * spineRestRotations[i];
         }
@@ -481,7 +470,6 @@ public class PlayerModelManager : NetworkBehaviour
 
     public Collider GetCurrentModelCollider()
     {
-        // Returns either prop model's collider or player model's collider
         Collider cmCol = currentPropModel != null ? currentPropModel.GetComponent<Collider>() : myMovement.GetComponent<Collider>();
         return cmCol;
     }

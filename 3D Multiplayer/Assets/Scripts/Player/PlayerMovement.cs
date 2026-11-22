@@ -100,7 +100,6 @@ public class PlayerMovement : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        // Registers before the owner check since the server runs this for every player object and not just the ones it owns
         if (GameManager.Instance != null)
         {
             GameManager.Instance.RegisterPlayer(this);
@@ -110,7 +109,6 @@ public class PlayerMovement : NetworkBehaviour
             Debug.LogWarning("GameManager not found, player not registered");
         }
 
-        // If isn't owner, disable camera, input, audiolistener, rigidbody physics and this
         if (!IsOwner)
         {
             myRigidbody.isKinematic = true;
@@ -136,7 +134,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         myRigidbody.isKinematic = false;
 
-        // Set before SetCanMove() so clearing held input always has the real default to reset to
         defaultAnimatorSpeed = myAnimator.speed;
         currentSpeed = walkSpeed;
 
@@ -149,7 +146,6 @@ public class PlayerMovement : NetworkBehaviour
 
         rotationY = transform.rotation.eulerAngles.y;
 
-        // Makes sure local player model has correct layer
         GameObject defaultVisuals = myModelManager.GetDefaultVisuals();
         myModelManager.SetLayerRecursively(defaultVisuals, LayerMask.NameToLayer("Player Visuals"));
     }
@@ -168,7 +164,6 @@ public class PlayerMovement : NetworkBehaviour
         }
     }
 
-    // Release events are ignored while canMove is false, so anything held when pausing would otherwise stay held after resuming
     void ClearHeldInput()
     {
         movementInput = Vector2.zero;
@@ -194,7 +189,6 @@ public class PlayerMovement : NetworkBehaviour
         }
     }
 
-    // Shared check for shooting, swapping and locking so pausing or the lobby screen blocks all of them in one place
     public bool IsInputBlocked()
     {
         return !canMove;
@@ -217,12 +211,10 @@ public class PlayerMovement : NetworkBehaviour
 
     public void TeleportTo(Vector3 pos, Quaternion rot)
     {
-        // The owner has authority over its own rigidbody so the move happens here
         if (!IsOwner) { return; }
 
         if (myRigidbody != null)
         {
-            // Clears velocity so the player doesn't keep moving after being teleported
             myRigidbody.linearVelocity = Vector3.zero;
             myRigidbody.angularVelocity = Vector3.zero;
             myRigidbody.position = pos;
@@ -315,7 +307,6 @@ public class PlayerMovement : NetworkBehaviour
 
     void Movement()
     {
-        // Uses the player's own forward and right so movement follows where they're facing
         Vector3 forward = transform.forward;
         Vector3 right = transform.right;
 
@@ -326,11 +317,9 @@ public class PlayerMovement : NetworkBehaviour
 
         Vector3 targetVelocity = moveDirection * currentSpeed;
 
-        // Keeps the current y velocity so gravity and jumping aren't overwritten
         myRigidbody.linearVelocity = new Vector3(targetVelocity.x, myRigidbody.linearVelocity.y, targetVelocity.z);
     }
 
-    // Pass through input
     public void OnCrouch(InputValue value)
     {
         if (!IsOwner || !canMove) { return; }
@@ -354,20 +343,16 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (!IsOwner || !canMove) { return; }
 
-        // Allows the jump if the player left the ground within the coyote window
         if (!value.isPressed || coyoteCounter <= 0 || isJumping) { return; }
 
-        // Clears any downward velocity first so a jump taken late in the coyote window reaches full height
         myRigidbody.linearVelocity = new Vector3(myRigidbody.linearVelocity.x, 0, myRigidbody.linearVelocity.z);
         myRigidbody.AddForce(new Vector3(0, jumpForce, 0), ForceMode.Impulse);
 
-        // Stops the same window being used for a second jump before landing
         coyoteCounter = 0;
 
         StartCoroutine(JumpRoutine());
     }
 
-    // Prevent double jumps
     IEnumerator JumpRoutine()
     {
         isJumping = true;
@@ -396,7 +381,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (IsGrounded())
         {
-            // Refills the timer while grounded so the player always has the full window when they walk off
             coyoteCounter = coyoteTime;
         }
         else
@@ -409,7 +393,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         if (myCollider == null) return false;
 
-        // Casts a ray down from the bottom of the current collider to check for ground
         Vector3 colOrigin = myCollider.bounds.center;
         colOrigin.y = myCollider.bounds.min.y + 0.1f; // Make sure ray sits above ground, otherwise it will go past the ground and return false
 
@@ -418,7 +401,6 @@ public class PlayerMovement : NetworkBehaviour
 
     public void SetPlayerCollider(Collider newCol)
     {
-        // Called by PlayerModelManager so the ground check uses the prop model's collider after a swap
         myCollider = newCol;
     }
 
@@ -431,7 +413,6 @@ public class PlayerMovement : NetworkBehaviour
 
     public void OnZoom(InputValue value)
     {
-        // Only props can zoom since hunters are in first person
         if (!IsOwner || !canMove || myData.GetPlayerTeam().Value == GameManager.Team.Hunters) { return; }
 
         zoomInput = value.Get<Vector2>();
@@ -439,7 +420,6 @@ public class PlayerMovement : NetworkBehaviour
 
     void LateUpdate()
     {
-        // Pivot handles looking up and down and gets clamped, the body handles looking left and right in FixedUpdate()
         rotationX -= lookInput.y * lookSpeed;
         rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
         camPivot.localRotation = Quaternion.Euler(rotationX, 0, 0);
@@ -447,12 +427,9 @@ public class PlayerMovement : NetworkBehaviour
 
         PublishSpinePitch();
 
-        // Resets input so the camera stops moving when there's no new input this frame
         lookInput = Vector2.zero;
 
         CameraZoom();
-
-        // Runs after the pivot has rotated so the cast points where the camera actually ends up this frame
         CameraCollision();
     }
 
@@ -483,12 +460,10 @@ public class PlayerMovement : NetworkBehaviour
 
         Vector3 direction = camPivot.TransformDirection(camOffsetDirection);
 
-        // Starts the cast in front of the pivot so the sphere isn't already overlapping a wall the player is stood against
         Vector3 origin = camPivot.position - direction * camCollisionRadius;
 
         float targetDistance = desiredCamDistance;
 
-        // Sphere cast instead of a ray so the camera doesn't slip through corners and thin gaps that a thin ray would miss
         if (Physics.SphereCast(origin, camCollisionRadius, direction, out RaycastHit hit, desiredCamDistance + camCollisionRadius, camCollisionLayers, QueryTriggerInteraction.Ignore))
         {
             targetDistance = hit.distance - camCollisionRadius;

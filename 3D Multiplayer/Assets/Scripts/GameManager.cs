@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
@@ -27,6 +26,7 @@ public class GameManager : NetworkBehaviour
     float currentHideTime;
     float currentSearchTime;
     bool startHideTime;
+    bool startSearchTime;
     bool gameStarted;
 
     void Awake()
@@ -58,6 +58,7 @@ public class GameManager : NetworkBehaviour
         }
 
         HideDuration();
+        SearchDuration();
     }
 
     public enum Team
@@ -147,6 +148,25 @@ public class GameManager : NetworkBehaviour
         {
             TeleportPlayers(hunters, mapSpawnTransform.position);
             startHideTime = false;
+
+            currentSearchTime = searchTime;
+            startSearchTime = true;
+        }
+    }
+
+    void SearchDuration()
+    {
+        if (!startSearchTime) { return; }
+
+        if (currentSearchTime > 0)
+        {
+            currentSearchTime -= Time.deltaTime;
+            UpdateTimerTextRpc("Time left: ", Mathf.RoundToInt(currentSearchTime).ToString());
+        }
+        else
+        {
+            // Show props win screen here
+            startSearchTime = false;
         }
     }
 

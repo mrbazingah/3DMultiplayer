@@ -24,7 +24,7 @@ public class DecoyAbility : Ability
     {
         SpawnDecoy();
     }
-
+    
     protected override bool CanActivate()
     {
         return myModelManager.GetCurrentPropType() != Prop.PropType.None && decoyCount.Value < maxDecoys;

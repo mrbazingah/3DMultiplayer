@@ -9,12 +9,10 @@ public class PlayerHealth : NetworkBehaviour
     NetworkVariable<int> maxHealth = new NetworkVariable<int>();
 
     PlayerUIManager uiManager;
-    PlayerMovement myMovement;
     PlayerData myData;
 
     void Awake()
     {
-        myMovement = GetComponent<PlayerMovement>();
         uiManager = GetComponent<PlayerUIManager>();
         myData = GetComponent<PlayerData>();
     }
@@ -45,7 +43,6 @@ public class PlayerHealth : NetworkBehaviour
         uiManager.UpdateHealthText(health.Value.ToString());
     }
 
-    // Called on the server when the prop changes, keeps the same health percentage on the new max
     public void ApplyMaxHealth(int newMaxHealth)
     {
         if (!IsServer || newMaxHealth <= 0) { return; }

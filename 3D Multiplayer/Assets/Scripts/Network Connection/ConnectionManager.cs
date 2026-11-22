@@ -158,7 +158,6 @@ public class ConnectionManager : MonoBehaviour
 
     public async void LeaveGame(string sceneName = null)
     {
-        // Stops a double click starting two shutdowns
         if (isLeaving) { return; }
 
         isLeaving = true;
@@ -218,7 +217,6 @@ public class ConnectionManager : MonoBehaviour
             SceneManager.LoadScene(sceneName);
         }
 
-        // A player kicked mid-game still has the cursor locked from SetCanMove(true), which would leave the menu unclickable
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
@@ -302,12 +300,10 @@ public class ConnectionManager : MonoBehaviour
     {
         if (isLeaving) { return; }
 
-        // The server gets this every time any client leaves, the host should stay in the game
         if (NetworkManager.Singleton.IsServer) { return; }
 
         errorMessageObject.SetActive(true);
 
-        // Only reached on a client that lost the host, or one whose connection attempt timed out
         isConnecting = false;
         LeaveGame(mainMenuSceneName);
     }
