@@ -170,8 +170,13 @@ public class PlayerUIManager : NetworkBehaviour
         pauseMenuActive = !pauseMenuActive;
         pauseMenu.SetActive(pauseMenuActive);
 
-        // Only blocks input, what each team is allowed to do stays with PlayerShooting and PlayerModelManager
-        myMovement.SetCanMove(!pauseMenuActive);
+        PausePlayerRpc(!pauseMenuActive);
+    }
+
+    [Rpc(SendTo.Owner)]
+    public void PausePlayerRpc(bool pause)
+    {
+        myMovement.SetCanMove(pause);
     }
 
     public void OnResumeButtonClicked()

@@ -281,6 +281,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1400567588}
   - {fileID: 1949592260}
   - {fileID: 534069174}
   - {fileID: 478606993}
@@ -2107,6 +2108,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1348699451}
   m_CullTransparentMesh: 1
+--- !u!1 &1400567587
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1400567588}
+  m_Layer: 0
+  m_Name: Lobby Spawn Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1400567588
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1400567587}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 76819251}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1463253497
 GameObject:
   m_ObjectHideFlags: 0
@@ -3958,33 +3990,13 @@ PrefabInstance:
       propertyPath: mapSpawnTransform
       value: 
       objectReference: {fileID: 1940903508}
-    - target: {fileID: 1803599102451331905, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_fontSize
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 1803599102451331905, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_fontSizeBase
-      value: 25
-      objectReference: {fileID: 0}
+    - target: {fileID: 1477382102278075737, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
+      propertyPath: lobbySpawnTransform
+      value: 
+      objectReference: {fileID: 1400567588}
     - target: {fileID: 2533637792143967358, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
       propertyPath: m_Name
       value: GameManager
-      objectReference: {fileID: 0}
-    - target: {fileID: 3545281001129499806, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3545281001129499806, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3545281001129499806, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -48
-      objectReference: {fileID: 0}
-    - target: {fileID: 4384421352169604779, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
-      propertyPath: m_UiScaleMode
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4934148290620396218, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
       propertyPath: m_LocalPosition.x

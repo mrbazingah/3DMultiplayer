@@ -3,6 +3,7 @@ using TMPro;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class GameManager : NetworkBehaviour
 {
@@ -19,6 +20,10 @@ public class GameManager : NetworkBehaviour
     [SerializeField] List<PlayerData> hunters = new List<PlayerData>();
     [Header("UI")]
     [SerializeField] TextMeshProUGUI timerText;
+    [SerializeField] GameObject winScreen;
+    [SerializeField] Button restartButton;
+    [SerializeField] TextMeshProUGUI winScreenTitleText;
+    [SerializeField] TextMeshProUGUI restartCountText;
     [Space]
     [SerializeField] List<PlayerMovement> playerList = new List<PlayerMovement>();
     [SerializeField] Color[] playerColors;
@@ -28,6 +33,7 @@ public class GameManager : NetworkBehaviour
     bool startHideTime;
     bool startSearchTime;
     bool gameStarted;
+    int restartCount;
 
     void Awake()
     {
@@ -132,7 +138,7 @@ public class GameManager : NetworkBehaviour
         currentHideTime = hideTime;
         startHideTime = true;
 
-        TeleportPlayers(props, mapSpawnTransform.position);
+        TeleportPlayers(props.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
     }
 
     void HideDuration()
@@ -146,7 +152,7 @@ public class GameManager : NetworkBehaviour
         }
         else
         {
-            TeleportPlayers(hunters, mapSpawnTransform.position);
+            TeleportPlayers(hunters.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
             startHideTime = false;
 
             currentSearchTime = searchTime;
@@ -165,7 +171,7 @@ public class GameManager : NetworkBehaviour
         }
         else
         {
-            // Show props win screen here
+            ShowWinScreenRpc(false);
             startSearchTime = false;
         }
     }
@@ -177,7 +183,45 @@ public class GameManager : NetworkBehaviour
         timerText.text = text + time;
     }
 
-    void TeleportPlayers(List<PlayerData> players, Vector3 pos)
+    [Rpc(SendTo.Everyone)]
+    void ShowWinScreenRpc(bool huntersWin)
+    {
+        foreach (PlayerMovement player in playerList)
+        {
+            if (player == null) { continue; }
+            player.GetComponent<PlayerUIManager>().PausePlayerRpc(true);
+        }
+
+        winScreen.SetActive(true);
+        winScreen.GetComponentInChildren<TextMeshProUGUI>().text = huntersWin ? "Hunters Win!" : "Props Win!";
+    }
+    
+    public void OnRestartGame()
+    {
+        RestartGameServerRpc();
+        restartButton.interactable = false;
+    }
+
+    [Rpc(SendTo.Server)]
+    void RestartGameServerRpc()
+    {
+        restartCount++;
+        UpdateRestartCountRpc(restartCount);
+
+        if (restartCount >= playerList.Count)
+        {
+            restartCount = 0;
+            TeleportPlayers(playerList, lobbySpawnTransform.position);
+        }
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void UpdateRestartCountRpc(int count)
+    {
+        restartCountText.text = $"{count} / {playerList.Count}";
+    }
+
+    void TeleportPlayers(List<PlayerMovement> players, Vector3 pos)
     {
         if (players.Count == 0)
         {
@@ -185,12 +229,23 @@ public class GameManager : NetworkBehaviour
             return;
         }
 
-        foreach (PlayerData player in players)
+        foreach (PlayerMovement player in players)
         {
             if (player == null) { continue; }
 
-            player.GetComponent<PlayerMovement>().TeleportOwnerRpc(pos, Quaternion.identity);
+            player.TeleportOwnerRpc(pos, Quaternion.identity);
+            player.GetComponent<PlayerUIManager>().PausePlayerRpc(false);
         }
+    }
+
+    public void OnMainMenu()
+    {
+        ConnectionManager.Instance.LeaveGame("Main Menu Scene");
+    }
+
+    public void OnQuitGame()
+    {
+        ConnectionManager.Instance.LeaveGame();
     }
 
     public Color[] GetPlayerColors()
