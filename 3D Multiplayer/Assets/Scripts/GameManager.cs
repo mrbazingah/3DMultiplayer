@@ -97,17 +97,15 @@ public class GameManager : NetworkBehaviour
         AssignTeam();
     }
 
-    void AssignTeam()
+    void AssignTeam(Team setTeam = Team.Props)
     {
         props.Clear();
         hunters.Clear();
 
-        // Randomise player list indexes
         for (int i = playerList.Count - 1; i > 0; i--)
         {
             int randomIndex = Random.Range(0, i + 1);
 
-            // Assign value to the random index in list
             (playerList[i], playerList[randomIndex]) = (playerList[randomIndex], playerList[i]);
         }
 
@@ -117,7 +115,6 @@ public class GameManager : NetworkBehaviour
         {
             PlayerData pd = playerList[i].GetComponent<PlayerData>();
 
-            // Players that already have a team keep it for debugging, but still go in the right list
             Team team = pd.GetPlayerTeam().Value;
             if (team == Team.None)
             {
@@ -186,10 +183,10 @@ public class GameManager : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     void ShowWinScreenRpc(bool huntersWin)
     {
-        foreach (PlayerMovement player in playerList)
+        NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
+        if (localPlayer != null)
         {
-            if (player == null) { continue; }
-            player.GetComponent<PlayerUIManager>().PausePlayerRpc(true);
+            localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
         }
 
         winScreen.SetActive(true);
@@ -234,7 +231,7 @@ public class GameManager : NetworkBehaviour
             if (player == null) { continue; }
 
             player.TeleportOwnerRpc(pos, Quaternion.identity);
-            player.GetComponent<PlayerUIManager>().PausePlayerRpc(false);
+            player.GetComponent<PlayerUIManager>().SetCanMoveRpc(false);
         }
     }
 

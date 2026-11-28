@@ -3987,6 +3987,14 @@ PrefabInstance:
       value: 1829411508
       objectReference: {fileID: 0}
     - target: {fileID: 1477382102278075737, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
+      propertyPath: hideTime
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1477382102278075737, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
+      propertyPath: searchTime
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 1477382102278075737, guid: b7ad3901fb0cf874090fe3d2cef9065f, type: 3}
       propertyPath: mapSpawnTransform
       value: 
       objectReference: {fileID: 1940903508}
