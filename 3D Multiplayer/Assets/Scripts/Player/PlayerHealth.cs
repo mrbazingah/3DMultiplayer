@@ -70,6 +70,14 @@ public class PlayerHealth : NetworkBehaviour
         }
     }
 
+    public void ResetHealth()
+    {
+        if (!IsServer) { return; }
+
+        maxHealth.Value = defaultMaxHealth;
+        health.Value = defaultMaxHealth;
+    }
+
     void OnHealthChanged(int oldValue, int newValue)
     {
         uiManager.UpdateHealthText(newValue.ToString());

@@ -176,7 +176,7 @@ public class PlayerUIManager : NetworkBehaviour
     [Rpc(SendTo.Owner)]
     public void SetCanMoveRpc(bool canMove)
     {
-        myMovement.SetCanMove(!canMove);
+        myMovement.SetCanMove(canMove);
     }
 
     public void OnResumeButtonClicked()

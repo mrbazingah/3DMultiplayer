@@ -238,6 +238,7 @@ public class GameManager : NetworkBehaviour
                 player.GetComponent<PlayerData>().SetPlayerTeam(Team.None);
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
                 player.GetComponent<PlayerModelManager>().ResetForNewRound();
+                player.GetComponent<PlayerHealth>().ResetHealth();
             }
         }
     }
@@ -270,7 +271,7 @@ public class GameManager : NetworkBehaviour
             if (player == null) { continue; }
 
             player.TeleportOwnerRpc(pos, Quaternion.identity);
-            player.GetComponent<PlayerUIManager>().SetCanMoveRpc(false);
+            player.GetComponent<PlayerUIManager>().SetCanMoveRpc(true);
         }
     }
 
