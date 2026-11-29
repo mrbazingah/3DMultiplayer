@@ -253,7 +253,7 @@ public class GameManager : NetworkBehaviour
     [Rpc(SendTo.Everyone)]
     void UpdateRestartCountRpc(int count)
     {
-        restartCountText.text = $"{count} / {playerList.Count}";
+        restartCountText.text = $"{count}/{playerList.Count}";
     }
 
     [Rpc(SendTo.Everyone)]
