@@ -47,12 +47,9 @@ public class PlayerHealth : NetworkBehaviour
     {
         if (!IsServer || newMaxHealth <= 0) { return; }
 
-        // Works out the percentage before the max is overwritten
         float percentage = maxHealth.Value > 0 ? (float)health.Value / maxHealth.Value : 1f;
 
         maxHealth.Value = newMaxHealth;
-
-        // Clamped to at least 1 so swapping to a small prop can never kill the player on its own
         health.Value = Mathf.Max(1, Mathf.RoundToInt(newMaxHealth * percentage));
     }
 
