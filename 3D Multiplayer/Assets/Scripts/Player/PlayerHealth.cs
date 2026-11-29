@@ -55,14 +55,12 @@ public class PlayerHealth : NetworkBehaviour
 
     public void TakeDamage(int dmg)
     {
-        if (IsServer)
-        {
-            health.Value -= dmg;
-        }
+        if (!IsServer || myData.IsSpectating()) { return; }
 
-        if (health.Value <= 0)
+        health.Value = Mathf.Max(0, health.Value - dmg);
+
+        if (health.Value == 0)
         {
-            health.Value = 0;
             Die();
         }
     }

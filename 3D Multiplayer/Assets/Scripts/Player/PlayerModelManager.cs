@@ -53,19 +53,15 @@ public class PlayerModelManager : NetworkBehaviour
         myUiManager = GetComponent<PlayerUIManager>();
         myData = GetComponent<PlayerData>();
         myDecoyAbility = GetComponent<DecoyAbility>();
-
-       
     }
 
     public override void OnNetworkSpawn()
     {
-        // Subscribes to network variable changes
         currentPropType.OnValueChanged += OnCurrentPropTypeChanged;
         lockRotation.OnValueChanged += OnLockRotationChanged;
 
         if (IsOwner)
         {
-            // Makes sure local player model has correct layer
             SetLayerRecursively(defaultVisuals, LayerMask.NameToLayer("Player Visuals"));
 
             RefreshAllSilhouettes();
@@ -79,10 +75,14 @@ public class PlayerModelManager : NetworkBehaviour
     {
         propRegistry = FindFirstObjectByType<PropRegistry>();
 
-        // Follows the team from PlayerMovement so canSwap stays correct on every client, and applies the current value for players who spawn with a team already set
         NetworkVariable<GameManager.Team> team = myData.GetPlayerTeam();
         team.OnValueChanged += OnTeamChanged;
         SetCanSwap(team.Value == GameManager.Team.Props);
+
+        if (currentPropType.Value != Prop.PropType.None)
+        {
+            ApplyPropModel();
+        }
     }
 
     public void UpdateSilhouetteColor()
@@ -134,7 +134,6 @@ public class PlayerModelManager : NetworkBehaviour
             spineBones = found.ToArray();
         }
 
-        // Every frame's rotation is built from the rest pose instead of the previous frame's, otherwise the lean drifts
         spineRestRotations = new Quaternion[spineBones.Length];
         for (int i = 0; i < spineBones.Length; i++)
         {
@@ -151,19 +150,16 @@ public class PlayerModelManager : NetworkBehaviour
         }
     }
 
-    // Only the team decides this, pausing goes through PlayerMovement.IsInputBlocked() instead
     void SetCanSwap(bool newCanSwap)
     {
         canSwap = newCanSwap;
 
-        // Updates both ways so the lock prompt gets hidden again if the player stops being a prop
         if (IsOwner)
         {
             myUiManager.SetLockRotField(canSwap, GetLockText(lockRotation.Value));
         }
     }
 
-    // Updates canSwap when team changes
     void OnTeamChanged(GameManager.Team previousTeam, GameManager.Team newTeam)
     {
         SetCanSwap(newTeam == GameManager.Team.Props);
@@ -278,6 +274,11 @@ public class PlayerModelManager : NetworkBehaviour
         if (invis.GetAbilityActive())
         {
             invis.ApplyInvis(true);
+        }
+
+        if (myData.IsSpectating())
+        {
+            SetSpectating(true);
         }
     }
 

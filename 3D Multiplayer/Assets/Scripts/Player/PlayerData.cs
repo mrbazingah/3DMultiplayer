@@ -38,6 +38,12 @@ public class PlayerData : NetworkBehaviour
         {
             playerColor.Value = GameManager.Instance.GetPlayerColors()[0];
         }
+
+        isSpectating.OnValueChanged += OnSpectatingChanged;
+        if (isSpectating.Value)
+        {
+            OnSpectatingChanged(false, true);
+        }
     }
 
     public void SetPlayerTeam(GameManager.Team newTeam)
@@ -72,7 +78,6 @@ public class PlayerData : NetworkBehaviour
         isSpectating.Value = spectating;
     }
 
-    // Runs on every machine, each script handles its own part
     void OnSpectatingChanged(bool previous, bool current)
     {
         myModelManager.SetSpectating(current);
@@ -99,5 +104,6 @@ public class PlayerData : NetworkBehaviour
     {
         playerTeam.OnValueChanged -= OnTeamChanged;
         playerColor.OnValueChanged -= OnColorChanged;
+        isSpectating.OnValueChanged -= OnSpectatingChanged;
     }
 }
