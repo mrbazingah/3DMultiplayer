@@ -200,6 +200,7 @@ public class PlayerModelManager : NetworkBehaviour
         if (propRegistry.GetPrefab(propType) == null && propType != Prop.PropType.None) { return; }
 
         currentPropType.Value = propType;
+        myDecoyAbility.DespawnAllDecoys();
 
         // Falls back to the player's own max health when discarding, since None has no registry entry
         int newMaxHealth = propType != Prop.PropType.None ? propRegistry.GetHealth(propType) : myHealth.GetDefaultMaxHealth();
@@ -367,7 +368,6 @@ public class PlayerModelManager : NetworkBehaviour
             ToggleLockServerRpc(myMovement.GetPlayerRotation(), true);
         }
 
-        myDecoyAbility.DespawnAllDecoys();
 
         Debug.Log("Discarded prop");
     }
@@ -459,6 +459,15 @@ public class PlayerModelManager : NetworkBehaviour
         }
 
         return spineWeights[index];
+    }
+
+    public void ResetForNewRound()
+    {
+        if (!IsServer) { return; }
+
+        currentPropType.Value = Prop.PropType.None;
+        lockRotation.Value = false;
+        myHealth.ApplyMaxHealth(myHealth.GetDefaultMaxHealth());
     }
 
     public override void OnNetworkDespawn()

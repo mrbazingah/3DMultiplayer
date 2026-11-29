@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Xml;
 using TMPro;
-using Unity.Burst.CompilerServices;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -137,7 +135,7 @@ public class GameManager : NetworkBehaviour
         }
 
         currentHideTimeFloat = hideTime;
-        currentHideTimeInt = Mathf.RoundToInt(hideTime);
+        currentHideTimeInt = -1;
         startHideTime = true;
 
         TeleportPlayers(props.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
@@ -165,7 +163,7 @@ public class GameManager : NetworkBehaviour
             startHideTime = false;
 
             currentSearchTimeFloat = searchTime;
-            currentSearchTimeInt = Mathf.RoundToInt(searchTime);
+            currentSearchTimeInt = -1;
             startSearchTime = true;
         }
     }
@@ -228,6 +226,7 @@ public class GameManager : NetworkBehaviour
         if (restartCount >= playerList.Count)
         {
             restartCount = 0;
+            gameStarted = false;
 
             TeleportPlayers(playerList, lobbySpawnTransform.position);
             ResetRoundUiRpc();
@@ -238,6 +237,7 @@ public class GameManager : NetworkBehaviour
 
                 player.GetComponent<PlayerData>().SetPlayerTeam(Team.None);
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
+                player.GetComponent<PlayerModelManager>().ResetForNewRound();
             }
         }
     }
@@ -254,6 +254,7 @@ public class GameManager : NetworkBehaviour
         winScreen.SetActive(false);
         timerText.gameObject.SetActive(false);
         restartButton.interactable = true;
+        restartCountText.text = "";
     }
 
     void TeleportPlayers(List<PlayerMovement> players, Vector3 pos)
