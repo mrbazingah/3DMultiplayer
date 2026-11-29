@@ -170,7 +170,7 @@ public class PlayerUIManager : NetworkBehaviour
         pauseMenuActive = !pauseMenuActive;
         pauseMenu.SetActive(pauseMenuActive);
 
-        SetCanMoveRpc(pauseMenuActive);
+        SetCanMoveRpc(!pauseMenuActive);
     }
 
     [Rpc(SendTo.Owner)]
