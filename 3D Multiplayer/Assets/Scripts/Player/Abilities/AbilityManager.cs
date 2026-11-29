@@ -20,7 +20,10 @@ public class AbilityManager : NetworkBehaviour
 
     void Update()
     {
-        myUiManager.SetTauntField(myData.GetPlayerTeam().Value == GameManager.Team.Props, "Taunt");
+        if (!IsOwner) { return; }
+
+        bool canTaunt = myData.GetPlayerTeam().Value == GameManager.Team.Props && !myData.IsSpectating();
+        myUiManager.SetTauntField(canTaunt, "Taunt");
     }
 
     public void OnAbility1(InputValue value) { UseAbility(value, 0); }

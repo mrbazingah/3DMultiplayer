@@ -24,6 +24,12 @@ public class PlayerInteract : NetworkBehaviour
     {
         if (!IsOwner) { return; }
 
+        if (myData.IsSpectating())
+        {
+            myUiManager.SetInteractField(false, "");
+            return;
+        }
+
         GameObject detectedObject = GetDetectedObject();
         if (detectedObject == null) 
         {
@@ -44,6 +50,10 @@ public class PlayerInteract : NetworkBehaviour
         else if (detectedObject.layer == LayerMask.NameToLayer("LobbyUI"))
         {
             myUiManager.SetInteractField(true, "Interact");
+        }
+        else
+        {
+            myUiManager.SetInteractField(false, "");
         }
     }
 
