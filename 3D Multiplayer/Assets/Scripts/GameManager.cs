@@ -79,7 +79,6 @@ public class GameManager : NetworkBehaviour
         None,
         Hunters,
         Props,
-        Spectators,
     }
 
     public void RegisterPlayer(PlayerMovement player)
