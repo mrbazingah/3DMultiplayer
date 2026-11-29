@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Xml;
 using TMPro;
+using Unity.Burst.CompilerServices;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -28,8 +30,10 @@ public class GameManager : NetworkBehaviour
     [SerializeField] List<PlayerMovement> playerList = new List<PlayerMovement>();
     [SerializeField] Color[] playerColors;
 
-    float currentHideTime;
-    float currentSearchTime;
+    float currentHideTimeFloat;
+    float currentSearchTimeFloat;
+    int currentHideTimeInt;
+    int currentSearchTimeInt;
     bool startHideTime;
     bool startSearchTime;
     bool gameStarted;
@@ -97,7 +101,7 @@ public class GameManager : NetworkBehaviour
         AssignTeam();
     }
 
-    void AssignTeam(Team setTeam = Team.Props)
+    void AssignTeam()
     {
         props.Clear();
         hunters.Clear();
@@ -132,7 +136,8 @@ public class GameManager : NetworkBehaviour
             }
         }
 
-        currentHideTime = hideTime;
+        currentHideTimeFloat = hideTime;
+        currentHideTimeInt = Mathf.RoundToInt(hideTime);
         startHideTime = true;
 
         TeleportPlayers(props.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
@@ -142,17 +147,25 @@ public class GameManager : NetworkBehaviour
     {
         if (!startHideTime) { return; }
 
-        if (currentHideTime > 0)
+        if (currentHideTimeFloat > 0)
         {
-            currentHideTime -= Time.deltaTime;
-            UpdateTimerTextRpc("Hunters coming in: ", Mathf.RoundToInt(currentHideTime).ToString());
+            currentHideTimeFloat -= Time.deltaTime;
+
+            int time = Mathf.RoundToInt(currentHideTimeFloat);
+
+            if (time != currentHideTimeInt)
+            {
+                currentHideTimeInt = time;
+                UpdateTimerTextRpc("Hunters coming in: ", time.ToString());
+            }
         }
         else
         {
             TeleportPlayers(hunters.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
             startHideTime = false;
 
-            currentSearchTime = searchTime;
+            currentSearchTimeFloat = searchTime;
+            currentSearchTimeInt = Mathf.RoundToInt(searchTime);
             startSearchTime = true;
         }
     }
@@ -161,10 +174,17 @@ public class GameManager : NetworkBehaviour
     {
         if (!startSearchTime) { return; }
 
-        if (currentSearchTime > 0)
+        if (currentSearchTimeFloat > 0)
         {
-            currentSearchTime -= Time.deltaTime;
-            UpdateTimerTextRpc("Time left: ", Mathf.RoundToInt(currentSearchTime).ToString());
+            currentSearchTimeFloat -= Time.deltaTime;
+
+            int time = Mathf.RoundToInt(currentSearchTimeFloat);
+
+            if (time != currentSearchTimeInt)
+            {
+                currentSearchTimeInt = time;
+                UpdateTimerTextRpc("Time left: ", time.ToString());
+            }
         }
         else
         {
@@ -190,7 +210,7 @@ public class GameManager : NetworkBehaviour
         }
 
         winScreen.SetActive(true);
-        winScreen.GetComponentInChildren<TextMeshProUGUI>().text = huntersWin ? "Hunters Win!" : "Props Win!";
+        winScreenTitleText.text = huntersWin ? "Hunters Win!" : "Props Win!";
     }
     
     public void OnRestartGame()
@@ -208,7 +228,17 @@ public class GameManager : NetworkBehaviour
         if (restartCount >= playerList.Count)
         {
             restartCount = 0;
+
             TeleportPlayers(playerList, lobbySpawnTransform.position);
+            ResetRoundUiRpc();
+
+            foreach (PlayerMovement player in playerList)
+            {
+                if (player == null) { continue; }
+
+                player.GetComponent<PlayerData>().SetPlayerTeam(Team.None);
+                player.GetComponent<DecoyAbility>().DespawnAllDecoys();
+            }
         }
     }
 
@@ -216,6 +246,14 @@ public class GameManager : NetworkBehaviour
     void UpdateRestartCountRpc(int count)
     {
         restartCountText.text = $"{count} / {playerList.Count}";
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void ResetRoundUiRpc()
+    {
+        winScreen.SetActive(false);
+        timerText.gameObject.SetActive(false);
+        restartButton.interactable = true;
     }
 
     void TeleportPlayers(List<PlayerMovement> players, Vector3 pos)
