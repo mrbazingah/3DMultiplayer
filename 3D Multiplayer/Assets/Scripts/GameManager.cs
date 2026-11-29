@@ -50,7 +50,10 @@ public class GameManager : NetworkBehaviour
         }
 
         timerText.gameObject.SetActive(false);
+    }
 
+    public override void OnNetworkSpawn()
+    {
         ResetRoundUiRpc();
     }
 
@@ -207,6 +210,7 @@ public class GameManager : NetworkBehaviour
         if (localPlayer != null)
         {
             localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
+            localPlayer.GetComponent<PlayerUIManager>().SetCanPause(false);
         }
 
         winScreen.SetActive(true);
@@ -241,6 +245,7 @@ public class GameManager : NetworkBehaviour
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
                 player.GetComponent<PlayerModelManager>().ResetForNewRound();
                 player.GetComponent<PlayerHealth>().ResetHealth();
+                player.GetComponent<PlayerUIManager>().SetCanPause(true);
             }
         }
     }

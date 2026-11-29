@@ -29,6 +29,7 @@ public class PlayerUIManager : NetworkBehaviour
     TextMeshProUGUI tauntFieldText;
 
     bool pauseMenuActive;
+    bool canPause;
 
     List<RectTransform> keyFields;
     List<GameObject> menus;
@@ -144,7 +145,7 @@ public class PlayerUIManager : NetworkBehaviour
 
     public void OnEscape(InputValue value)
     {
-        if (!IsOwner) { return; }
+        if (!IsOwner || !canPause) { return; }
 
         foreach (GameObject menu in menus)
         {
@@ -169,7 +170,6 @@ public class PlayerUIManager : NetworkBehaviour
     {
         pauseMenuActive = !pauseMenuActive;
         pauseMenu.SetActive(pauseMenuActive);
-
         SetCanMoveRpc(!pauseMenuActive);
     }
 
@@ -215,5 +215,16 @@ public class PlayerUIManager : NetworkBehaviour
         ConnectionManager.Instance.LeaveGame();
 
         Application.Quit();
+    }
+
+    public void SetCanPause(bool b)
+    {
+        canPause = b;
+
+        if (!b)
+        {
+            pauseMenuActive = false;
+            pauseMenu.SetActive(false);
+        }
     }
 }
