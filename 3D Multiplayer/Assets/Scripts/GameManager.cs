@@ -50,6 +50,8 @@ public class GameManager : NetworkBehaviour
         }
 
         timerText.gameObject.SetActive(false);
+
+        ResetRoundUiRpc();
     }
 
     void Update()
