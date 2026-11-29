@@ -241,7 +241,9 @@ public class GameManager : NetworkBehaviour
             {
                 if (player == null) { continue; }
 
-                player.GetComponent<PlayerData>().SetPlayerTeam(Team.None);
+                PlayerData pd = player.GetComponent<PlayerData>();
+                pd.SetSpectating(false);
+                pd.SetPlayerTeam(Team.None);
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
                 player.GetComponent<PlayerModelManager>().ResetForNewRound();
                 player.GetComponent<PlayerHealth>().ResetHealth();
@@ -300,5 +302,10 @@ public class GameManager : NetworkBehaviour
     public List<PlayerMovement> GetPlayerList()
     {
         return playerList;
+    }
+
+    public bool IsGameStarted()
+    {
+        return gameStarted;
     }
 }

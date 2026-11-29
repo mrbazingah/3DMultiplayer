@@ -5,14 +5,18 @@ public class PlayerData : NetworkBehaviour
 {
     [SerializeField] NetworkVariable<GameManager.Team> playerTeam;
     [SerializeField] NetworkVariable<Color> playerColor;
+    
+    NetworkVariable<bool> isSpectating = new NetworkVariable<bool>();
 
     PlayerMovement myMovement;
     PlayerModelManager myModelManager;
+    SpectatorCamera mySpectatorCamera;
 
     void Awake()
     {
         myMovement = GetComponent<PlayerMovement>();
         myModelManager = GetComponent<PlayerModelManager>();
+        mySpectatorCamera = GetComponent<SpectatorCamera>();
     }
 
     public override void OnNetworkSpawn()
@@ -21,6 +25,14 @@ public class PlayerData : NetworkBehaviour
         OnTeamChanged(playerTeam.Value, playerTeam.Value);
 
         playerColor.OnValueChanged += OnColorChanged;
+
+        isSpectating.OnValueChanged += OnSpectatingChanged;
+        OnSpectatingChanged(isSpectating.Value, isSpectating.Value);
+
+        if (IsServer && GameManager.Instance.IsGameStarted())
+        {
+            isSpectating.Value = true;
+        }
 
         if (IsServer)
         {
@@ -52,6 +64,25 @@ public class PlayerData : NetworkBehaviour
     void OnColorChanged(Color previous, Color current)
     {
         myModelManager.UpdateSilhouetteColor();
+    }
+
+    public void SetSpectating(bool spectating)
+    {
+        if (!IsServer) { return; }
+        isSpectating.Value = spectating;
+    }
+
+    // Runs on every machine, each script handles its own part
+    void OnSpectatingChanged(bool previous, bool current)
+    {
+        myModelManager.SetSpectating(current);
+        myMovement.SetSpectating(current);
+        mySpectatorCamera.SetSpectating(current);
+    }
+
+    public bool IsSpectating()
+    {
+        return isSpectating.Value;
     }
 
     public NetworkVariable<GameManager.Team> GetPlayerTeam()

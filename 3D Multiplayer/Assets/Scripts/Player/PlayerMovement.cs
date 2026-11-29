@@ -63,6 +63,7 @@ public class PlayerMovement : NetworkBehaviour
     bool isJumping;
     bool canMove;
     bool isWalking;
+    bool isSpectating;
 
     float currentSpeed;
     float rotationX;
@@ -132,7 +133,7 @@ public class PlayerMovement : NetworkBehaviour
 
     void Start()
     {
-        myRigidbody.isKinematic = false;
+        myRigidbody.isKinematic = myData.IsSpectating();
 
         defaultAnimatorSpeed = myAnimator.speed;
         currentSpeed = walkSpeed;
@@ -192,6 +193,22 @@ public class PlayerMovement : NetworkBehaviour
     public bool IsInputBlocked()
     {
         return !canMove;
+    }
+
+    public void SetSpectating(bool spectating)
+    {
+        if (!IsOwner) { return; }
+
+        isSpectating = spectating;
+        ClearHeldInput();
+
+        myRigidbody.isKinematic = spectating;
+
+        playerInput.SwitchCurrentActionMap(spectating ? "Spectator" : "Player");
+
+        firstPersonCam.gameObject.SetActive(!spectating);
+        thirdPersonCam.gameObject.SetActive(!spectating);
+        playerAudioListener.enabled = !spectating;
     }
 
     public void UpdateCamLogic(GameManager.Team team)
@@ -279,6 +296,8 @@ public class PlayerMovement : NetworkBehaviour
 
     void FixedUpdate()
     {
+        if (isSpectating) { return; }
+
         Movement();
         ApplyGravity();
         CoyoteTime();

@@ -82,12 +82,8 @@ public class PlayerHealth : NetworkBehaviour
 
     void Die()
     {
-        Debug.Log("Player died");
-
-        // disable player behaviors
-        // disable player model,
-        // make them 3rd person and move their pivot point to the player theyre spectating
-        // Show players name and team in the UI
+        myData.SetSpectating(true);
+        GetComponent<DecoyAbility>().DespawnAllDecoys();
     }
 
     public int GetDefaultMaxHealth()

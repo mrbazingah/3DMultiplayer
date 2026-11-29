@@ -357,6 +357,12 @@ public class PlayerModelManager : NetworkBehaviour
         myRigidbody.position += new Vector3(0, distance + 0.1f, 0);
     }
 
+    public void SetSpectating(bool spectating)
+    {
+        GetCurrentModel().SetActive(!spectating);
+        GetCurrentModelCollider().enabled = !spectating;
+    }
+
     public void OnDiscard(InputValue value)
     {
         if (!IsOwner || !canSwap || myMovement.IsInputBlocked()) { return; }
