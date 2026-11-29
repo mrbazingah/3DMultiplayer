@@ -362,6 +362,11 @@ public class PlayerModelManager : NetworkBehaviour
     {
         GetCurrentModel().SetActive(!spectating);
         GetCurrentModelCollider().enabled = !spectating;
+
+        if (IsOwner)
+        {
+            myUiManager.SetLockRotField(canSwap && !spectating, GetLockText(lockRotation.Value));
+        }
     }
 
     public void OnDiscard(InputValue value)

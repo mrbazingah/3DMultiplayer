@@ -20,12 +20,13 @@ public class SpectatorCamera : NetworkBehaviour
 
     PlayerData currentTarget;
     PlayerData myData;
+    PlayerMovement myMovement;
 
     void Awake()
     {
         myData = GetComponent<PlayerData>();
+        myMovement = GetComponent<PlayerMovement>();
     }
-
     public void SetSpectating(bool spectating)
     {
         if (!IsOwner) { return; }
@@ -105,16 +106,19 @@ public class SpectatorCamera : NetworkBehaviour
 
     public void OnSpectateLook(InputValue value)
     {
+        if (myMovement.IsInputBlocked()) { return; }
         lookInput = value.Get<Vector2>();
     }
 
     public void OnNextTarget(InputValue value)
     {
-        if (value.isPressed) { SwitchTarget(1); }
+        if (!value.isPressed || myMovement.IsInputBlocked()) { return; }
+        SwitchTarget(1);
     }
 
     public void OnPreviousTarget(InputValue value)
     {
-        if (value.isPressed) { SwitchTarget(-1); }
+        if (!value.isPressed || myMovement.IsInputBlocked()) { return; }
+        SwitchTarget(-1);
     }
 }

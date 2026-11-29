@@ -27,7 +27,10 @@ public class PlayerData : NetworkBehaviour
         playerColor.OnValueChanged += OnColorChanged;
 
         isSpectating.OnValueChanged += OnSpectatingChanged;
-        OnSpectatingChanged(isSpectating.Value, isSpectating.Value);
+        if (isSpectating.Value)
+        {
+            OnSpectatingChanged(false, true);
+        }
 
         if (IsServer && GameManager.Instance.IsGameStarted())
         {
@@ -37,12 +40,6 @@ public class PlayerData : NetworkBehaviour
         if (IsServer)
         {
             playerColor.Value = GameManager.Instance.GetPlayerColors()[0];
-        }
-
-        isSpectating.OnValueChanged += OnSpectatingChanged;
-        if (isSpectating.Value)
-        {
-            OnSpectatingChanged(false, true);
         }
     }
 
