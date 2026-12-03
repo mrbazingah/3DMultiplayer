@@ -597,9 +597,18 @@
             "id": "91e41e10-9ac7-4ba1-86f3-23f472e739c1",
             "actions": [
                 {
-                    "name": "SpectateLook",
+                    "name": "Look",
                     "type": "Value",
                     "id": "c9efa21e-1a78-45d2-815a-b351fce264d2",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true
+                },
+                {
+                    "name": "Zoom",
+                    "type": "Value",
+                    "id": "c66fb60f-cc59-4e0a-b1ab-64ad058af696",
                     "expectedControlType": "Vector2",
                     "processors": "",
                     "interactions": "",
@@ -641,7 +650,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "SpectateLook",
+                    "action": "Look",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -675,6 +684,17 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Escape",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "522809dd-db5a-458b-91aa-4d53ccd22db5",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Zoom",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

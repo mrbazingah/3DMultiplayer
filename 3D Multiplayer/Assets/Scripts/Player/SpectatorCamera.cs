@@ -6,17 +6,9 @@ using UnityEngine.InputSystem;
 
 public class SpectatorCamera : NetworkBehaviour
 {
-    [SerializeField] GameObject spectatorRig;
     [SerializeField] TextMeshProUGUI spectatingText;
-    [SerializeField] Vector3 targetOffset = new Vector3(0, 1.5f, 0);
-    [SerializeField] float lookSpeed = 0.1f;
-    [SerializeField] float minPitch = -30f;
-    [SerializeField] float maxPitch = 70f;
 
     bool isSpectating;
-    float yaw;
-    float pitch;
-    Vector2 lookInput;
 
     PlayerData currentTarget;
     PlayerData myData;
@@ -26,13 +18,15 @@ public class SpectatorCamera : NetworkBehaviour
     {
         myData = GetComponent<PlayerData>();
         myMovement = GetComponent<PlayerMovement>();
+
+        spectatingText.gameObject.SetActive(false);
     }
+
     public void SetSpectating(bool spectating)
     {
         if (!IsOwner) { return; }
 
         isSpectating = spectating;
-        spectatorRig.SetActive(spectating);
         spectatingText.gameObject.SetActive(spectating);
 
         currentTarget = null;
@@ -42,30 +36,20 @@ public class SpectatorCamera : NetworkBehaviour
         }
     }
 
-    void LateUpdate()
+    void Update()
     {
         if (!IsOwner || !isSpectating) { return; }
 
-        // The target died or left, move on to the next one
         if (!IsValidTarget(currentTarget))
         {
             SwitchTarget(1);
-            if (currentTarget == null) { return; }
         }
-
-        yaw += lookInput.x * lookSpeed;
-        pitch = Mathf.Clamp(pitch - lookInput.y * lookSpeed, minPitch, maxPitch);
-        lookInput = Vector2.zero;
-
-        Vector3 targetPos = currentTarget.transform.position + targetOffset;
-        spectatorRig.transform.SetPositionAndRotation(targetPos, Quaternion.Euler(pitch, yaw, 0));
     }
 
     bool IsValidTarget(PlayerData target)
     {
         if (target == null || target == myData || target.IsSpectating()) { return false; }
 
-        // Late joiners have no team, so they can watch anyone
         GameManager.Team myTeam = myData.GetPlayerTeam().Value;
         return myTeam == GameManager.Team.None || target.GetPlayerTeam().Value == myTeam;
     }
@@ -95,19 +79,12 @@ public class SpectatorCamera : NetworkBehaviour
         index = index < 0 ? 0 : (index + direction + targets.Count) % targets.Count;
 
         currentTarget = targets[index];
-        UpdateSpectatingText();
-    }
-
-    void UpdateSpectatingText()
-    {
-        // Swap in the player's name once players have names
         spectatingText.text = $"Spectating: Player {currentTarget.OwnerClientId} ({currentTarget.GetPlayerTeam().Value})";
     }
 
-    public void OnSpectateLook(InputValue value)
+    public PlayerData GetCurrentTarget()
     {
-        if (myMovement.IsInputBlocked()) { return; }
-        lookInput = value.Get<Vector2>();
+        return currentTarget;
     }
 
     public void OnNextTarget(InputValue value)

@@ -77,10 +77,10 @@ public class PlayerMovement : NetworkBehaviour
 
     Vector3 moveDirection;
     Vector3 camOffsetDirection;
+    Vector3 defaultPivotLocalPos;
     Vector2 movementInput;
     Vector2 lookInput;
     Vector2 zoomInput;
-
     Camera currentCam;
 
     Rigidbody myRigidbody;
@@ -88,6 +88,7 @@ public class PlayerMovement : NetworkBehaviour
     Collider myCollider;
     PlayerModelManager myModelManager;
     PlayerData myData;
+    SpectatorCamera mySpectatorCamera;
     #endregion
 
     void Awake()
@@ -97,6 +98,9 @@ public class PlayerMovement : NetworkBehaviour
         myCollider = GetComponent<Collider>();
         myModelManager = GetComponent<PlayerModelManager>();
         myData = GetComponent<PlayerData>();
+        mySpectatorCamera = GetComponent<SpectatorCamera>();
+
+        defaultPivotLocalPos = camPivot.localPosition;
     }
 
     public override void OnNetworkSpawn()
@@ -203,21 +207,24 @@ public class PlayerMovement : NetworkBehaviour
         ClearHeldInput();
 
         myRigidbody.isKinematic = spectating;
-
         playerInput.SwitchCurrentActionMap(spectating ? "Spectator" : "Player");
 
-        firstPersonCam.gameObject.SetActive(!spectating);
-        thirdPersonCam.gameObject.SetActive(!spectating);
-        playerAudioListener.enabled = !spectating;
+        if (!spectating)
+        {
+            // Puts the pivot back on our own body
+            camPivot.localPosition = defaultPivotLocalPos;
+        }
+
+        UpdateCamLogic(myData.GetPlayerTeam().Value);
     }
 
     public void UpdateCamLogic(GameManager.Team team)
     {
-        bool isHunter = team == GameManager.Team.Hunters;
-        firstPersonCam.enabled = isHunter;
-        thirdPersonCam.enabled = !isHunter;
+        bool useFirstPerson = team == GameManager.Team.Hunters && !isSpectating;
+        firstPersonCam.enabled = useFirstPerson;
+        thirdPersonCam.enabled = !useFirstPerson;
 
-        currentCam = isHunter ? firstPersonCam : thirdPersonCam;
+        currentCam = useFirstPerson ? firstPersonCam : thirdPersonCam;
     }
 
     [Rpc(SendTo.Owner)]
@@ -441,15 +448,36 @@ public class PlayerMovement : NetworkBehaviour
     {
         rotationX -= lookInput.y * lookSpeed;
         rotationX = Mathf.Clamp(rotationX, -lookXLimit, lookXLimit);
-        camPivot.localRotation = Quaternion.Euler(rotationX, 0, 0);
-        rotationY += (lookInput.x * lookSpeed);
-
-        PublishSpinePitch();
-
+        rotationY += lookInput.x * lookSpeed;
         lookInput = Vector2.zero;
+
+        if (isSpectating)
+        {
+            FollowSpectateTarget();
+        }
+        else
+        {
+            camPivot.localRotation = Quaternion.Euler(rotationX, 0, 0);
+            PublishSpinePitch();
+        }
 
         CameraZoom();
         CameraCollision();
+    }
+
+    void FollowSpectateTarget()
+    {
+        PlayerData target = mySpectatorCamera.GetCurrentTarget();
+        if (target == null) { return; }
+
+        // Uses the target's own pivot, so the view lines up the same as their own third person camera
+        Transform targetPivot = target.GetComponent<PlayerMovement>().GetCamPivot();
+        camPivot.SetPositionAndRotation(targetPivot.position, Quaternion.Euler(rotationX, rotationY, 0));
+    }
+
+    public Transform GetCamPivot()
+    {
+        return camPivot;
     }
 
     void PublishSpinePitch()
@@ -465,6 +493,8 @@ public class PlayerMovement : NetworkBehaviour
 
     void CameraZoom()
     {
+        if (!IsOwner || !canMove || (myData.GetPlayerTeam().Value == GameManager.Team.Hunters && !isSpectating)) { return; }
+
         // Only sets how far back the camera wants to be, CameraCollision() does the actual moving
         desiredCamDistance -= zoomInput.y * zoomSpeed * Time.deltaTime;
         desiredCamDistance = Mathf.Clamp(desiredCamDistance, minZoom, maxZoom);
@@ -475,10 +505,9 @@ public class PlayerMovement : NetworkBehaviour
 
     void CameraCollision()
     {
-        if (myData.GetPlayerTeam().Value == GameManager.Team.Hunters) { return; }
+        if (myData.GetPlayerTeam().Value == GameManager.Team.Hunters && !isSpectating) { return; }
 
         Vector3 direction = camPivot.TransformDirection(camOffsetDirection);
-
         Vector3 origin = camPivot.position - direction * camCollisionRadius;
 
         float targetDistance = desiredCamDistance;
