@@ -7,13 +7,17 @@ public class PlayerShooting : NetworkBehaviour
 {
     [Header("Shooting Settings")]
     [SerializeField] float shootRange;
-    [SerializeField] int damage;
     [SerializeField] float shootDelay;
     [SerializeField] LayerMask targetLayer;
-
     [Header("Reload")]
     [SerializeField] int maxAmmo;
     [SerializeField] float reloadDelay;
+    [Header("Damage")]
+    [SerializeField] int bulletDamage;
+    [SerializeField] int propSelfDamage;
+    [SerializeField] int decoySelfDamage;
+    [Space]
+    [SerializeField] TagReference decoyTag;
 
     NetworkVariable<int> ammo = new NetworkVariable<int>();
     NetworkVariable<bool> isReloading = new NetworkVariable<bool>();
@@ -26,6 +30,7 @@ public class PlayerShooting : NetworkBehaviour
     PlayerModelManager myModelManager;
     Animator myAnimator;
     PlayerData myData;
+    PlayerHealth myHealth;
 
     void Awake()
     {
@@ -34,6 +39,7 @@ public class PlayerShooting : NetworkBehaviour
         myModelManager = GetComponent<PlayerModelManager>();
         myAnimator = GetComponentInChildren<Animator>();
         myData = GetComponent<PlayerData>();
+        myHealth = GetComponent<PlayerHealth>();
     }
 
     public override void OnNetworkSpawn()
@@ -50,7 +56,6 @@ public class PlayerShooting : NetworkBehaviour
 
     void Start()
     {
-        // Applies the current team since OnValueChanged only fires on a change
         NetworkVariable<GameManager.Team> team = myData.GetPlayerTeam();
         team.OnValueChanged += OnTeamChanged;
         SetCanShoot(team.Value == GameManager.Team.Hunters);
@@ -61,12 +66,10 @@ public class PlayerShooting : NetworkBehaviour
         SetCanShoot(newTeam == GameManager.Team.Hunters);
     }
 
-    // Only the team decides this, pausing goes through PlayerMovement.IsInputBlocked() instead
     void SetCanShoot(bool newCanShoot)
     {
         canShoot = newCanShoot;
 
-        // Updates both ways so the gun and ammo text get hidden again if the player stops being a hunter
         myModelManager.SetGunModelsActive(IsOwner && canShoot, !IsOwner && canShoot);
         myUiManager.SetAmmoTextActive(IsOwner && canShoot);
         myAnimator.SetBool("gunEquipped", canShoot);
@@ -79,7 +82,6 @@ public class PlayerShooting : NetworkBehaviour
 
         if (ammo.Value <= 0)
         {
-            // Only the server can write ammo and isReloading, so the reload has to be requested instead of run locally
             ReloadServerRpc();
             return;
         }
@@ -89,7 +91,6 @@ public class PlayerShooting : NetworkBehaviour
 
     IEnumerator ShootingDelay()
     {
-        // Reads the camera when shooting instead of caching it on team change, the cached one could be the old third-person camera depending on callback order
         Camera cam = myMovement.GetCurrentCam();
         if (cam == null)
         {
@@ -108,7 +109,6 @@ public class PlayerShooting : NetworkBehaviour
     [Rpc(SendTo.Server)]
     void ShootServerRpc(Vector3 origin, Vector3 direction)
     {
-        // Checks the team on the server too since canShoot only exists on the client
         if (myData.GetPlayerTeam().Value != GameManager.Team.Hunters) { return; }
         if (ammo.Value <= 0 || isReloading.Value) { return; }
 
@@ -125,10 +125,14 @@ public class PlayerShooting : NetworkBehaviour
 
             if (targetHealth != null && targetData != null)
             {
-                // Stop damage if target is on the same team as the shooter
                 if (targetData.GetPlayerTeam().Value == myData.GetPlayerTeam().Value) { return; }
 
-                targetHealth.TakeDamage(damage);
+                targetHealth.TakeDamage(bulletDamage);
+            }
+            else
+            {
+                int dmg = decoyTag.Matches(hit.transform) ? decoySelfDamage : propSelfDamage;
+                myHealth.TakeDamage(dmg);
             }
         }
         else
@@ -148,7 +152,6 @@ public class PlayerShooting : NetworkBehaviour
         myUiManager.UpdateAmmoText(newValue.ToString(), maxAmmo.ToString());
     }
 
-    // Runs on every client so the owner actually sees "...", before it was only set on the server's copy of the player
     void OnReloadingChanged(bool previous, bool current)
     {
         string ammoDisplay = current ? "..." : ammo.Value.ToString();
@@ -168,13 +171,11 @@ public class PlayerShooting : NetworkBehaviour
     {
         if (myData.GetPlayerTeam().Value != GameManager.Team.Hunters) { return; }
 
-        // Stops a second reload starting if the request arrives twice
         if (isReloading.Value || ammo.Value == maxAmmo) { return; }
 
         StartCoroutine(ReloadRoutine());
     }
 
-    // Server only
     IEnumerator ReloadRoutine()
     {
         isReloading.Value = true;

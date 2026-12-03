@@ -82,6 +82,8 @@ public class PlayerHealth : NetworkBehaviour
     {
         myData.SetSpectating(true);
         GetComponent<DecoyAbility>().DespawnAllDecoys();
+
+        GameManager.Instance.CheckForWinner();
     }
 
     public int GetDefaultMaxHealth()

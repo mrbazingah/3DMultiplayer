@@ -36,6 +36,7 @@ public class GameManager : NetworkBehaviour
     bool startSearchTime;
     bool gameStarted;
     int restartCount;
+    bool roundOver;
 
     void Awake()
     {
@@ -93,6 +94,14 @@ public class GameManager : NetworkBehaviour
     public void UnregisterPlayer(PlayerMovement player)
     {
         playerList.Remove(player);
+
+        PlayerData pd = player.GetComponent<PlayerData>();
+        props.Remove(pd);
+        hunters.Remove(pd);
+
+        if (NetworkManager.Singleton == null || NetworkManager.Singleton.ShutdownInProgress) { return; }
+
+        CheckForWinner();
     }
 
     public void StartGame()
@@ -106,6 +115,8 @@ public class GameManager : NetworkBehaviour
 
     void AssignTeam()
     {
+        roundOver = false;
+
         props.Clear();
         hunters.Clear();
 
@@ -191,8 +202,7 @@ public class GameManager : NetworkBehaviour
         }
         else
         {
-            ShowWinScreenRpc(false);
-            startSearchTime = false;
+            EndRound(false);
         }
     }
 
@@ -201,6 +211,35 @@ public class GameManager : NetworkBehaviour
     {
         timerText.gameObject.SetActive(true);
         timerText.text = text + time;
+    }
+
+    public void CheckForWinner()
+    {
+        if (!IsServer || !gameStarted || roundOver) { return; }
+
+        bool anyPropAlive = props.Exists(prop => prop != null && !prop.IsSpectating());
+        if (!anyPropAlive)
+        {
+            EndRound(true);
+            return;
+        }
+
+        bool anyHunterAlive = hunters.Exists(hunter => hunter != null && !hunter.IsSpectating());
+        if (!anyHunterAlive)
+        {
+            EndRound(false);
+        }
+    }
+
+    void EndRound(bool huntersWin)
+    {
+        if (roundOver) { return; }
+
+        roundOver = true;
+        startHideTime = false;
+        startSearchTime = false;
+
+        ShowWinScreenRpc(huntersWin);
     }
 
     [Rpc(SendTo.Everyone)]

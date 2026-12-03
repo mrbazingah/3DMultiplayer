@@ -5898,13 +5898,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
   ShowTopMostFoldoutHeaderGroup: 1
   shootRange: 100
-  damage: 5
   shootDelay: 0.1
   targetLayer:
     serializedVersion: 2
     m_Bits: 1088
   maxAmmo: 30
   reloadDelay: 1.5
+  bulletDamage: 5
+  propSelfDamage: 2
+  decoySelfDamage: 10
+  decoyTag:
+    tagName: Decoy
 --- !u!114 &7201181107607869916
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6117,6 +6121,8 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 0
   spawnedDecoys: []
+  decoyTag:
+    tagName: Decoy
 --- !u!114 &1154854785234064690
 MonoBehaviour:
   m_ObjectHideFlags: 0

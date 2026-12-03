@@ -7,6 +7,7 @@ public class DecoyAbility : Ability
     [SerializeField] int maxDecoys;
     [SerializeField] NetworkVariable<int> decoyCount = new NetworkVariable<int>();
     [SerializeField] List<NetworkObject> spawnedDecoys;
+    [SerializeField] TagReference decoyTag;
 
     PropRegistry propRegistry;
 
@@ -56,6 +57,8 @@ public class DecoyAbility : Ability
         if (prefab == null) { return; }
 
         GameObject decoy = Instantiate(prefab, pos, rot);
+        decoy.tag = decoyTag.Name;
+
         NetworkObject decoyNetObj = decoy.GetComponent<NetworkObject>();
         decoyNetObj.Spawn();
 
