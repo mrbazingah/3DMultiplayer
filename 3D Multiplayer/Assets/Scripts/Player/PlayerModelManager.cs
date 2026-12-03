@@ -321,7 +321,7 @@ public class PlayerModelManager : NetworkBehaviour
         }
     }
 
-    bool IsOnLocalPlayersTeam()
+    public bool IsOnLocalPlayersTeam()
     {
         NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
         if (localPlayer == null) { return false; }

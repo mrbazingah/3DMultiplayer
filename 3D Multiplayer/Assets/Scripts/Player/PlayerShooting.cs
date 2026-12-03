@@ -131,8 +131,20 @@ public class PlayerShooting : NetworkBehaviour
             }
             else if (hit.transform.TryGetComponent(out Prop _))
             {
-                int dmg = decoyTag.Matches(hit.transform) ? decoySelfDamage : propSelfDamage;
+                bool isDecoy = decoyTag.Matches(hit.transform);
+                int dmg = isDecoy ? decoySelfDamage : propSelfDamage;
                 myHealth.TakeDamage(dmg);
+
+                if (isDecoy)
+                {
+                    hit.transform.GetComponent<NetworkObject>().Despawn();
+
+                    Debug.Log("Hit Decoy");
+                }
+                else
+                {
+                    Debug.Log("Hit Prop");
+                }
             }
         }
         else

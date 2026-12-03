@@ -40,7 +40,8 @@ public class InvisAbility : Ability
         GameObject model = myModelManager.GetCurrentModel();
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
         {
-            if (!IsOwner)
+            bool seesOutline = IsOwner || myModelManager.IsOnLocalPlayersTeam();
+            if (!seesOutline)
             {
                 r.enabled = !abilityActive;
                 continue;
