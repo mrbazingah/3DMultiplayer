@@ -185,14 +185,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1829411508
+  GlobalObjectIdHash: 3123533292
   InScenePlacedSourceGlobalObjectIdHash: 3123533292
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -217,8 +217,8 @@ MonoBehaviour:
   lobbySpawnTransform: {fileID: 0}
   maxPlayerCount: 4
   hunterValue: 2
-  hideTime: 5
-  searchTime: 20
+  hideTime: 10
+  searchTime: 100
   props: []
   hunters: []
   timerText: {fileID: 1803599102451331905}

@@ -80,14 +80,21 @@ public class LobbyUIManager : NetworkBehaviour
         copyButtonText.SetActive(false);
     }
 
-    public void StartGame()
+    public void OnStartGame()
     {
         if (!IsOwner || !IsServer) { return; }
 
         Debug.Log("Game Started");
 
-        OpenCloseUiCanvas();
+        CloseCanvasRpc();
         GameManager.Instance.StartGame();
+    }
+
+    [Rpc(SendTo.Everyone)]
+    void CloseCanvasRpc()
+    {
+        if (!isOpen) { return; }
+        OpenCloseUiCanvas();
     }
 
     public bool GetIsOpen()
