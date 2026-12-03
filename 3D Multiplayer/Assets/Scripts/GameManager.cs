@@ -263,6 +263,12 @@ public class GameManager : NetworkBehaviour
         timerText.gameObject.SetActive(false);
         restartButton.interactable = true;
         restartCountText.text = "";
+
+        NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
+        if (localPlayer != null)
+        {
+            localPlayer.GetComponent<PlayerUIManager>().SetCanPause(true);
+        }
     }
 
     void TeleportPlayers(List<PlayerMovement> players, Vector3 pos)
@@ -278,7 +284,6 @@ public class GameManager : NetworkBehaviour
             if (player == null) { continue; }
 
             player.TeleportOwnerRpc(pos, Quaternion.identity);
-            player.GetComponent<PlayerUIManager>().SetCanMoveRpc(true);
         }
     }
 

@@ -47,6 +47,8 @@ public class PlayerUIManager : NetworkBehaviour
 
         keyFields = new List<RectTransform> {interactField.GetComponent<RectTransform>(), lockRotField.GetComponent<RectTransform>(), tauntField.GetComponent<RectTransform>() };
 
+        canPause = true;
+
         SetAmmoTextActive(false);
         SetHealthTextActive(false);
         SetInteractField(false, "");
@@ -150,7 +152,7 @@ public class PlayerUIManager : NetworkBehaviour
         foreach (GameObject menu in menus)
         {
             if (menu == null) { continue; }
-            if (menu.activeSelf)
+            if (menu.activeInHierarchy) 
             {
                 menu.transform.Find("Return Button").GetComponent<Button>().onClick.Invoke();
                 return;
