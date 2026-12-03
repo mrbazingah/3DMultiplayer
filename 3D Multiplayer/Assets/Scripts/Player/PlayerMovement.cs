@@ -439,7 +439,7 @@ public class PlayerMovement : NetworkBehaviour
 
     public void OnZoom(InputValue value)
     {
-        if (!IsOwner || !canMove || myData.GetPlayerTeam().Value == GameManager.Team.Hunters) { return; }
+        if (!IsOwner || !canMove || (myData.GetPlayerTeam().Value == GameManager.Team.Hunters && !isSpectating)) { return; }
 
         zoomInput = value.Get<Vector2>();
     }
@@ -493,8 +493,6 @@ public class PlayerMovement : NetworkBehaviour
 
     void CameraZoom()
     {
-        if (!IsOwner || !canMove || (myData.GetPlayerTeam().Value == GameManager.Team.Hunters && !isSpectating)) { return; }
-
         // Only sets how far back the camera wants to be, CameraCollision() does the actual moving
         desiredCamDistance -= zoomInput.y * zoomSpeed * Time.deltaTime;
         desiredCamDistance = Mathf.Clamp(desiredCamDistance, minZoom, maxZoom);
