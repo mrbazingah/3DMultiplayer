@@ -247,7 +247,6 @@ public class GameManager : NetworkBehaviour
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
                 player.GetComponent<PlayerModelManager>().ResetForNewRound();
                 player.GetComponent<PlayerHealth>().ResetHealth();
-                player.GetComponent<PlayerUIManager>().SetCanPause(true);
             }
         }
     }
@@ -265,6 +264,12 @@ public class GameManager : NetworkBehaviour
         timerText.gameObject.SetActive(false);
         restartButton.interactable = true;
         restartCountText.text = "";
+
+        NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
+        if (localPlayer != null)
+        {
+            localPlayer.GetComponent<PlayerUIManager>().SetCanPause(true);
+        }
     }
 
     void TeleportPlayers(List<PlayerMovement> players, Vector3 pos)
