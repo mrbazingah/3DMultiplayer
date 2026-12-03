@@ -129,7 +129,7 @@ public class PlayerShooting : NetworkBehaviour
 
                 targetHealth.TakeDamage(bulletDamage);
             }
-            else
+            else if (hit.transform.TryGetComponent(out Prop _))
             {
                 int dmg = decoyTag.Matches(hit.transform) ? decoySelfDamage : propSelfDamage;
                 myHealth.TakeDamage(dmg);
