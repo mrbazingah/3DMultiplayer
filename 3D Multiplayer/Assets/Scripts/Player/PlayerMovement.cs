@@ -101,6 +101,12 @@ public class PlayerMovement : NetworkBehaviour
         mySpectatorCamera = GetComponent<SpectatorCamera>();
 
         defaultPivotLocalPos = camPivot.localPosition;
+
+        string saveKey = PlayerUIManager.SaveKey + "_Sensitivity";
+        if (PlayerPrefs.HasKey(saveKey))
+        {
+            lookSpeed = PlayerPrefs.GetFloat(saveKey);
+        }
     }
 
     public override void OnNetworkSpawn()
@@ -437,6 +443,11 @@ public class PlayerMovement : NetworkBehaviour
         lookInput = value.Get<Vector2>();
     }
 
+    public void SetSensitivity(float value)
+    {
+        lookSpeed = value;
+    }
+
     public void OnZoom(InputValue value)
     {
         if (!IsOwner || !canMove || (myData.GetPlayerTeam().Value == GameManager.Team.Hunters && !isSpectating)) { return; }
@@ -470,7 +481,6 @@ public class PlayerMovement : NetworkBehaviour
         PlayerData target = mySpectatorCamera.GetCurrentTarget();
         if (target == null) { return; }
 
-        // Uses the target's own pivot, so the view lines up the same as their own third person camera
         Transform targetPivot = target.GetComponent<PlayerMovement>().GetCamPivot();
         camPivot.SetPositionAndRotation(targetPivot.position, Quaternion.Euler(rotationX, rotationY, 0));
     }
@@ -484,7 +494,6 @@ public class PlayerMovement : NetworkBehaviour
     {
         float target = Mathf.Clamp(rotationX * spinePitchMultiplier, spineMinPitch, spineMaxPitch);
 
-        // Writing every frame would send a packet per frame for a change nobody can see
         if (Mathf.Abs(target - lastSentSpinePitch) < spinePitchSendThreshold) { return; }
 
         spinePitch.Value = target;
@@ -493,11 +502,9 @@ public class PlayerMovement : NetworkBehaviour
 
     void CameraZoom()
     {
-        // Only sets how far back the camera wants to be, CameraCollision() does the actual moving
         desiredCamDistance -= zoomInput.y * zoomSpeed * Time.deltaTime;
         desiredCamDistance = Mathf.Clamp(desiredCamDistance, minZoom, maxZoom);
 
-        // Scroll input is a delta so it has to be cleared, otherwise the camera keeps zooming after one scroll
         zoomInput = Vector2.zero;
     }
 
@@ -572,6 +579,11 @@ public class PlayerMovement : NetworkBehaviour
     public float GetRunSpeed()
     {
         return runSpeed;
+    }
+
+    public float GetLookSpeed()
+    {
+        return lookSpeed;
     }
 
     public override void OnNetworkDespawn()

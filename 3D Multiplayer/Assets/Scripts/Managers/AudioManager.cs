@@ -73,23 +73,22 @@ public class AudioManager : MonoBehaviour
     public void SetSfxVolume(float volume)
     {
         sfxVolume = volume;
-        foreach (AudioSource audioSource in sfxAudioSources)
-        {
-            if (audioSource != null)
-            {
-                audioSource.volume = sfxVolume;
-            }
-        }
+        UpdateAudioSoures(musicAudioSources, musicVolume);
     }
 
     public void SetMusicVolume(float volume)
     {
         musicVolume = volume;
-        foreach (AudioSource audioSource in musicAudioSources)
+        UpdateAudioSoures(musicAudioSources, musicVolume);
+    }
+
+    void UpdateAudioSoures(List<AudioSource> audioSources, float volume)
+    {
+        foreach (AudioSource audioSource in audioSources)
         {
             if (audioSource != null)
             {
-                audioSource.volume = musicVolume;
+                audioSource.volume = volume;
             }
         }
     }

@@ -249,7 +249,9 @@ public class GameManager : NetworkBehaviour
         if (localPlayer != null)
         {
             localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
-            localPlayer.GetComponent<PlayerUIManager>().SetCanPause(false);
+            PlayerUIManager uiManager = localPlayer.GetComponent<PlayerUIManager>();
+            uiManager.SetCanMoveRpc(false);
+            uiManager.SetCrossairVisibleRpc(false);
         }
 
         winScreen.SetActive(true);
@@ -307,7 +309,9 @@ public class GameManager : NetworkBehaviour
         NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
         if (localPlayer != null)
         {
-            localPlayer.GetComponent<PlayerUIManager>().SetCanPause(true);
+            PlayerUIManager uiManager = localPlayer.GetComponent<PlayerUIManager>();
+            uiManager.SetCanMoveRpc(true);
+            uiManager.SetCrossairVisibleRpc(true);
         }
     }
 
@@ -324,7 +328,9 @@ public class GameManager : NetworkBehaviour
             if (player == null) { continue; }
 
             player.TeleportOwnerRpc(pos, Quaternion.identity);
-            player.GetComponent<PlayerUIManager>().SetCanMoveRpc(true);
+            PlayerUIManager uiManager = player.GetComponent<PlayerUIManager>();
+            uiManager.SetCanMoveRpc(true);
+            uiManager.SetCrossairVisibleRpc(true);
         }
     }
 

@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 public class PlayerUIManager : NetworkBehaviour
 {
+    public static string SaveKey = "PlayerUI";
+
     [Header("HUD")]
     [SerializeField] TextMeshProUGUI healthText;
     [SerializeField] TextMeshProUGUI ammoText;
@@ -24,16 +26,9 @@ public class PlayerUIManager : NetworkBehaviour
     [SerializeField] Slider sfxSlider;
     [SerializeField] Slider musicSlider;
     [SerializeField] Slider sensitivitySlider;
-    [Space]
-    [SerializeField] float defaultSfxValue;
-    [SerializeField] float defaultMusicValue;
     [Header("Field Pos")]
     [SerializeField] Vector3 startPos;
     [SerializeField] float yOffset;
-
-    // Todo:
-    // Add sound and music sliders
-    // Add sensitivity slider
 
     TextMeshProUGUI interactFieldText;
     TextMeshProUGUI lockRotFieldText;
@@ -51,6 +46,20 @@ public class PlayerUIManager : NetworkBehaviour
     void Awake()
     {
         myMovement = GetComponent<PlayerMovement>();
+
+        if (PlayerPrefs.HasKey(SaveKey + "_SfxVolume"))
+        {
+            float value = PlayerPrefs.GetFloat(SaveKey + "_SfxVolume");
+            sfxSlider.value = value;
+            AudioManager.Instance.SetSfxVolume(value);
+        }
+
+        if (PlayerPrefs.HasKey(SaveKey + "_MusicVolume"))
+        {
+            float value = PlayerPrefs.GetFloat(SaveKey + "_MusicVolume");
+            musicSlider.value = value;
+            AudioManager.Instance.SetMusicVolume(value);
+        }
 
         interactFieldText = interactField.GetComponent<TextMeshProUGUI>();
         lockRotFieldText = lockRotField.GetComponent<TextMeshProUGUI>();
@@ -84,6 +93,9 @@ public class PlayerUIManager : NetworkBehaviour
     void Start()
     {
         lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
+
+        // Placed here so it syncs with the PlayerPrefs load in PlayerMovement
+        sensitivitySlider.value = myMovement.GetLookSpeed();
     }
 
     #region HUD
@@ -188,12 +200,19 @@ public class PlayerUIManager : NetworkBehaviour
         pauseMenuActive = !pauseMenuActive;
         pauseMenu.SetActive(pauseMenuActive);
         SetCanMoveRpc(!pauseMenuActive);
+        SetCrossairVisibleRpc(!pauseMenuActive);
     }
 
     [Rpc(SendTo.Owner)]
     public void SetCanMoveRpc(bool canMove)
     {
         myMovement.SetCanMove(canMove && !pauseMenuActive);
+    }
+
+    [Rpc(SendTo.Owner)]
+    public void SetCrossairVisibleRpc(bool isVisible)
+    {
+        crossair.SetActive(isVisible);
     }
 
     public void OnResumeButtonClicked()
@@ -225,22 +244,34 @@ public class PlayerUIManager : NetworkBehaviour
         menu.SetActive(!menu.activeSelf);
     }
 
-    public void OnSfxSliderChanged(float value)
+    public void OnSfxSliderChanged()
     {
         if (!IsOwner) { return; }
+        
+        float value = sfxSlider.value;
         AudioManager.Instance.SetSfxVolume(value);
+
+        PlayerPrefs.SetFloat(SaveKey + "_SfxVolume", value);
     }
 
-    public void OnMusicSliderChanged(float value)
+    public void OnMusicSliderChanged()
     {
         if (!IsOwner) { return; }
+
+        float value = musicSlider.value;
         AudioManager.Instance.SetMusicVolume(value);
+
+        PlayerPrefs.SetFloat(SaveKey + "_MusicVolume", value);
     }
 
-    public void OnSensitivitySliderChanged(float value)
+    public void OnSensitivitySliderChanged()
     {
         if (!IsOwner) { return; }
+
+        float value = sensitivitySlider.value;
         myMovement.SetSensitivity(value);
+
+        PlayerPrefs.SetFloat(SaveKey + "_Sensitivity", value);
     }
 
     public void OnQuitButtonClicked()
