@@ -298,17 +298,7 @@ public class PlayerMovement : NetworkBehaviour
         Quaternion rotation = Quaternion.FromToRotation(Vector3.up, hit.normal) * spawnRot;
 
         GameObject spawned = Instantiate(footstepParticles, position, rotation);
-        StartCoroutine(DespawnFootstepParticles(spawned));
-    }
-
-    IEnumerator DespawnFootstepParticles(GameObject particles)
-    {
-        yield return new WaitForSeconds(despawnDelay);
-
-        if (particles != null)
-        {
-            particles.GetComponent<NetworkObject>().Despawn();
-        }
+        Destroy(spawned, despawnDelay);
     }
 
     void FixedUpdate()
