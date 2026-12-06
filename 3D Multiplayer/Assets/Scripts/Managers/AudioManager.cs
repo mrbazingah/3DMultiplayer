@@ -17,8 +17,11 @@ public class AudioManager : MonoBehaviour
     [SerializeField] GameObject audioSourcePrefab;
     [SerializeField] float sfxVolume;
     [SerializeField] float sfxDestroyDelay;
+    [SerializeField] float musicVolume;
 
     List<AudioClip> footstepSfxBag = new List<AudioClip>();
+    List<AudioSource> sfxAudioSources = new List<AudioSource>();
+    List<AudioSource> musicAudioSources = new List<AudioSource>();
 
     void Awake()
     {
@@ -33,12 +36,22 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    public void PlaySfx(AudioClip clip, Transform parent)
+    public void PlaySfx(AudioClip clip, Transform parent, bool isMusic = false)
     {
         GameObject audioSourceObject = Instantiate(audioSourcePrefab, parent);
         AudioSource audioSource = audioSourceObject.GetComponent<AudioSource>();
         audioSource.clip = clip;
         audioSource.volume = sfxVolume;
+
+        if (isMusic)
+        {
+            musicAudioSources.Add(audioSource);
+        }
+        else
+        {
+            sfxAudioSources.Add(audioSource);
+        }
+
         audioSource.Play();
         Destroy(audioSourceObject, sfxDestroyDelay);
     }
@@ -55,5 +68,29 @@ public class AudioManager : MonoBehaviour
         footstepSfxBag.RemoveAt(randomIndex);
 
         return selectedClip;
+    }
+
+    public void SetSfxVolume(float volume)
+    {
+        sfxVolume = volume;
+        foreach (AudioSource audioSource in sfxAudioSources)
+        {
+            if (audioSource != null)
+            {
+                audioSource.volume = sfxVolume;
+            }
+        }
+    }
+
+    public void SetMusicVolume(float volume)
+    {
+        musicVolume = volume;
+        foreach (AudioSource audioSource in musicAudioSources)
+        {
+            if (audioSource != null)
+            {
+                audioSource.volume = musicVolume;
+            }
+        }
     }
 }

@@ -1,4 +1,3 @@
-using Newtonsoft.Json.Serialization;
 using System.Collections.Generic;
 using TMPro;
 using Unity.Netcode;
@@ -8,21 +7,33 @@ using UnityEngine.UI;
 
 public class PlayerUIManager : NetworkBehaviour
 {
+    [Header("HUD")]
     [SerializeField] TextMeshProUGUI healthText;
     [SerializeField] TextMeshProUGUI ammoText;
     [SerializeField] GameObject playerCanvas;
     [SerializeField] GameObject interactField;
     [SerializeField] GameObject lockRotField;
     [SerializeField] GameObject tauntField;
-    [Space]
+    [SerializeField] GameObject crossair;
+    [Header("Pause Menu")]
     [SerializeField] GameObject pauseMenu;
-    [Space]
     [SerializeField] GameObject pausePanel;
     [SerializeField] GameObject optionsPanel;
     [SerializeField] GameObject controlsPanel;
     [Space]
+    [SerializeField] Slider sfxSlider;
+    [SerializeField] Slider musicSlider;
+    [SerializeField] Slider sensitivitySlider;
+    [Space]
+    [SerializeField] float defaultSfxValue;
+    [SerializeField] float defaultMusicValue;
+    [Header("Field Pos")]
     [SerializeField] Vector3 startPos;
     [SerializeField] float yOffset;
+
+    // Todo:
+    // Add sound and music sliders
+    // Add sensitivity slider
 
     TextMeshProUGUI interactFieldText;
     TextMeshProUGUI lockRotFieldText;
@@ -65,16 +76,17 @@ public class PlayerUIManager : NetworkBehaviour
         pausePanel.SetActive(true);
     }
 
-    void Start()
-    {
-        lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
-    }
-
     public override void OnNetworkSpawn()
     {
         playerCanvas.SetActive(IsOwner);
     }
 
+    void Start()
+    {
+        lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
+    }
+
+    #region HUD
     public void SetHealthTextActive(bool isActive)
     {
         healthText.gameObject.SetActive(isActive);
@@ -94,28 +106,9 @@ public class PlayerUIManager : NetworkBehaviour
     {
         ammoText.text = newAmmo + "/" + maxAmmo;
     }
+    #endregion
 
-    public void SetInteractField(bool isActive, string action)
-    {
-        SetField(interactField, interactFieldText, "E", isActive, action);
-    }
-
-    public void SetLockRotField(bool isActive, string action)
-    {
-        SetField(lockRotField, lockRotFieldText, "R", isActive, action);
-    }
-
-    public void SetTauntField(bool isActive, string action)
-    {
-        SetField(tauntField, tauntFieldText, "T", isActive, action);
-    }
-
-    void SetField(GameObject field, TextMeshProUGUI fieldText, string key, bool isActive, string action)
-    {
-        field.SetActive(isActive);
-        fieldText.text = $"[{key}] {action}";
-    }
-
+    #region Fields
     void Update()
     {
         SortFields();
@@ -144,6 +137,28 @@ public class PlayerUIManager : NetworkBehaviour
             activeFields[i].anchoredPosition = startPos + offset;
         }
     }
+
+    public void SetInteractField(bool isActive, string action)
+    {
+        SetField(interactField, interactFieldText, "E", isActive, action);
+    }
+
+    public void SetLockRotField(bool isActive, string action)
+    {
+        SetField(lockRotField, lockRotFieldText, "R", isActive, action);
+    }
+
+    public void SetTauntField(bool isActive, string action)
+    {
+        SetField(tauntField, tauntFieldText, "T", isActive, action);
+    }
+
+    void SetField(GameObject field, TextMeshProUGUI fieldText, string key, bool isActive, string action)
+    {
+        field.SetActive(isActive);
+        fieldText.text = $"[{key}] {action}";
+    }
+    #endregion
 
     public void OnEscape(InputValue value)
     {
@@ -208,6 +223,24 @@ public class PlayerUIManager : NetworkBehaviour
     public void OnMenu(GameObject menu)
     {
         menu.SetActive(!menu.activeSelf);
+    }
+
+    public void OnSfxSliderChanged(float value)
+    {
+        if (!IsOwner) { return; }
+        AudioManager.Instance.SetSfxVolume(value);
+    }
+
+    public void OnMusicSliderChanged(float value)
+    {
+        if (!IsOwner) { return; }
+        AudioManager.Instance.SetMusicVolume(value);
+    }
+
+    public void OnSensitivitySliderChanged(float value)
+    {
+        if (!IsOwner) { return; }
+        myMovement.SetSensitivity(value);
     }
 
     public void OnQuitButtonClicked()
