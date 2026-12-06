@@ -250,7 +250,7 @@ public class GameManager : NetworkBehaviour
         {
             localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
             PlayerUIManager uiManager = localPlayer.GetComponent<PlayerUIManager>();
-            uiManager.SetCanMoveRpc(false);
+            uiManager.SetCanPause(false);
             uiManager.SetCrossairVisibleRpc(false);
         }
 

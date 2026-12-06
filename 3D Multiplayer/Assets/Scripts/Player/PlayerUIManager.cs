@@ -212,7 +212,7 @@ public class PlayerUIManager : NetworkBehaviour
     [Rpc(SendTo.Owner)]
     public void SetCrossairVisibleRpc(bool isVisible)
     {
-        crossair.SetActive(isVisible);
+        crossair.SetActive(isVisible && !pauseMenuActive);
     }
 
     public void OnResumeButtonClicked()

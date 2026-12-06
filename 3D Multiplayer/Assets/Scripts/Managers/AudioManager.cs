@@ -73,7 +73,7 @@ public class AudioManager : MonoBehaviour
     public void SetSfxVolume(float volume)
     {
         sfxVolume = volume;
-        UpdateAudioSoures(musicAudioSources, musicVolume);
+        UpdateAudioSoures(sfxAudioSources, sfxVolume);
     }
 
     public void SetMusicVolume(float volume)
