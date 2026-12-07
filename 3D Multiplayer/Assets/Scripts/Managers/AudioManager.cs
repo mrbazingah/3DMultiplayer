@@ -44,7 +44,7 @@ public class AudioManager : MonoBehaviour
         GameObject audioSourceObject = Instantiate(audioSourcePrefab, parent);
         AudioSource audioSource = audioSourceObject.GetComponent<AudioSource>();
         audioSource.clip = clip;
-        audioSource.volume = sfxVolume;
+        audioSource.volume = isMusic ? musicVolume : sfxVolume;
 
         if (isMusic)
         {
