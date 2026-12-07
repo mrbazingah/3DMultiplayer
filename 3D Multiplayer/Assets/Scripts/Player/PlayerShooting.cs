@@ -155,7 +155,8 @@ public class PlayerShooting : NetworkBehaviour
             Debug.Log("Missed target");
         }
 
-        PlayShootEffectsRpc(hit.collider != null, hit.point, Quaternion.LookRotation(hit.normal));
+        bool didHit = hit.collider != null;
+        PlayShootEffectsRpc(didHit, hit.point, didHit ? Quaternion.LookRotation(hit.normal) : Quaternion.identity);
     }
 
     [Rpc(SendTo.Everyone)]
