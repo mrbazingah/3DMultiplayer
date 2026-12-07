@@ -47,19 +47,13 @@ public class PlayerUIManager : NetworkBehaviour
     {
         myMovement = GetComponent<PlayerMovement>();
 
-        if (PlayerPrefs.HasKey(SaveKey + "_SfxVolume"))
-        {
-            float value = PlayerPrefs.GetFloat(SaveKey + "_SfxVolume");
-            sfxSlider.value = value;
-            AudioManager.Instance.SetSfxVolume(value);
-        }
+        float sfx = PlayerPrefs.GetFloat(SaveKey + "_SfxVolume", AudioManager.Instance.GetSfxVolume());
+        sfxSlider.value = sfx;
+        AudioManager.Instance.SetSfxVolume(sfx);
 
-        if (PlayerPrefs.HasKey(SaveKey + "_MusicVolume"))
-        {
-            float value = PlayerPrefs.GetFloat(SaveKey + "_MusicVolume");
-            musicSlider.value = value;
-            AudioManager.Instance.SetMusicVolume(value);
-        }
+        float music = PlayerPrefs.GetFloat(SaveKey + "_MusicVolume", AudioManager.Instance.GetMusicVolume());
+        musicSlider.value = music;
+        AudioManager.Instance.SetMusicVolume(music);
 
         interactFieldText = interactField.GetComponent<TextMeshProUGUI>();
         lockRotFieldText = lockRotField.GetComponent<TextMeshProUGUI>();

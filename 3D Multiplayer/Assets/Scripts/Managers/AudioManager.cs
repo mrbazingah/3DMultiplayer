@@ -38,6 +38,9 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySfx(AudioClip clip, Transform parent, bool isMusic = false)
     {
+        sfxAudioSources.RemoveAll(source => source == null);
+        musicAudioSources.RemoveAll(source => source == null);
+
         GameObject audioSourceObject = Instantiate(audioSourcePrefab, parent);
         AudioSource audioSource = audioSourceObject.GetComponent<AudioSource>();
         audioSource.clip = clip;
@@ -91,5 +94,15 @@ public class AudioManager : MonoBehaviour
                 audioSource.volume = volume;
             }
         }
+    }
+
+    public float GetSfxVolume()
+    {
+        return sfxVolume;
+    }
+
+    public float GetMusicVolume()
+    {
+        return musicVolume;
     }
 }
