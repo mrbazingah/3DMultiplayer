@@ -127,9 +127,10 @@ public class PlayerShooting : NetworkBehaviour
 
             if (targetHealth != null && targetData != null)
             {
-                if (targetData.GetPlayerTeam().Value == myData.GetPlayerTeam().Value) { return; }
-
-                targetHealth.TakeDamage(bulletDamage);
+                if (targetData.GetPlayerTeam().Value != myData.GetPlayerTeam().Value)
+                {
+                    targetHealth.TakeDamage(bulletDamage);
+                }
             }
             else if (hit.transform.TryGetComponent(out Prop _))
             {
@@ -154,14 +155,18 @@ public class PlayerShooting : NetworkBehaviour
             Debug.Log("Missed target");
         }
 
-        PlayShootEffectsRpc(hit.point, Quaternion.LookRotation(hit.normal));
+        PlayShootEffectsRpc(hit.collider != null, hit.point, Quaternion.LookRotation(hit.normal));
     }
 
     [Rpc(SendTo.Everyone)]
-    void PlayShootEffectsRpc(Vector3 hitPos, Quaternion hitRot)
+    void PlayShootEffectsRpc(bool didHit, Vector3 hitPos, Quaternion hitRot)
     {
+        if (didHit)
+        {
+            localGun.SpawnSmokeEffect(hitPos, hitRot);
+        }
+
         localGun.PlayMuzzleFlash();
-        localGun.SpawnSmokeEffect(hitPos, hitRot);
         PlayShootSfx();
     }
 
