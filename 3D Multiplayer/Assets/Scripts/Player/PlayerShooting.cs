@@ -31,6 +31,7 @@ public class PlayerShooting : NetworkBehaviour
     Animator myAnimator;
     PlayerData myData;
     PlayerHealth myHealth;
+    LocalGun localGun;
 
     void Awake()
     {
@@ -52,6 +53,8 @@ public class PlayerShooting : NetworkBehaviour
         ammo.OnValueChanged += OnAmmoChanged;
         isReloading.OnValueChanged += OnReloadingChanged;
         OnAmmoChanged(0, ammo.Value);
+
+        localGun = myModelManager.GetLocalGunModel().GetComponent<LocalGun>();
     }
 
     void Start()
@@ -113,7 +116,6 @@ public class PlayerShooting : NetworkBehaviour
         if (ammo.Value <= 0 || isReloading.Value) { return; }
 
         ammo.Value--;
-        PlayShootSfxRpc();
 
         RaycastHit hit;
         if (Physics.Raycast(origin, direction, out hit, shootRange, targetLayer))
@@ -151,10 +153,19 @@ public class PlayerShooting : NetworkBehaviour
         {
             Debug.Log("Missed target");
         }
+
+        PlayShootEffectsRpc(hit.point, Quaternion.LookRotation(hit.normal));
     }
 
     [Rpc(SendTo.Everyone)]
-    void PlayShootSfxRpc()
+    void PlayShootEffectsRpc(Vector3 hitPos, Quaternion hitRot)
+    {
+        localGun.PlayMuzzleFlash();
+        localGun.SpawnSmokeEffect(hitPos, hitRot);
+        PlayShootSfx();
+    }
+
+    void PlayShootSfx()
     {
         AudioManager.Instance.PlaySfx(AudioManager.Instance.shootSfx, transform);
     }

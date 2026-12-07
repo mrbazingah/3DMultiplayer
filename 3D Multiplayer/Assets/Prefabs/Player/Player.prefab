@@ -6369,8 +6369,6 @@ MonoBehaviour:
   sfxSlider: {fileID: 7666841540244075937}
   musicSlider: {fileID: 3235167646385310967}
   sensitivitySlider: {fileID: 8167443531265138445}
-  defaultSfxValue: 5
-  defaultMusicValue: 5
   startPos: {x: 200, y: 0, z: 0}
   yOffset: 65
 --- !u!114 &3368821370764578178
