@@ -6,7 +6,6 @@ public class TagReference
 {
     [SerializeField] string tagName = "Untagged";
 
-    // Not serialized, built from the name the first time it's used
     TagHandle handle;
     bool hasHandle;
 
