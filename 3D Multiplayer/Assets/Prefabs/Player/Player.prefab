@@ -6299,7 +6299,7 @@ MonoBehaviour:
   shootDelay: 0.1
   targetLayer:
     serializedVersion: 2
-    m_Bits: 1344
+    m_Bits: 3905
   maxAmmo: 30
   reloadDelay: 1.5
   bulletDamage: 5
