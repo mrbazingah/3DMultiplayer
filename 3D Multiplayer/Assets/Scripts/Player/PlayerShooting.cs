@@ -164,7 +164,7 @@ public class PlayerShooting : NetworkBehaviour
     {
         if (didHit)
         {
-            localGun.SpawnSmokeEffect(hitPos, hitRot);
+            StartCoroutine(localGun.SpawnBulletTrail(hitPos, hitRot));
         }
 
         localGun.PlayMuzzleFlash();
