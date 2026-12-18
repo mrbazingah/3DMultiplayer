@@ -354,7 +354,7 @@ public class GameManager : NetworkBehaviour
         return playerList;
     }
 
-    public bool IsGameStarted()
+    public bool GetGameStarted()
     {
         return gameStarted;
     }

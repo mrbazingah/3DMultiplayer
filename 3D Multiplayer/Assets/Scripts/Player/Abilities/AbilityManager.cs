@@ -53,4 +53,11 @@ public class AbilityManager : NetworkBehaviour
     {
         AudioManager.Instance.PlaySfx(AudioManager.Instance.propTauntSfx, transform);
     }
+
+    public Ability[] GetTeamAbilities()
+    {
+        if (myData.GetPlayerTeam().Value == GameManager.Team.None) { return null; }
+
+        return myData.GetPlayerTeam().Value == GameManager.Team.Hunters ? hunterAbilities : propAbilities;
+    }
 }

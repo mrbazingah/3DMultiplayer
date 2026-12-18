@@ -5,6 +5,7 @@ public class PlayerData : NetworkBehaviour
 {
     [SerializeField] NetworkVariable<GameManager.Team> playerTeam;
     [SerializeField] NetworkVariable<Color> playerColor;
+    [SerializeField] AbilityHotbarItem[] hotbarItems;
     
     NetworkVariable<bool> isSpectating = new NetworkVariable<bool>();
 
@@ -32,7 +33,7 @@ public class PlayerData : NetworkBehaviour
             OnSpectatingChanged(false, true);
         }
 
-        if (IsServer && GameManager.Instance.IsGameStarted())
+        if (IsServer && GameManager.Instance.GetGameStarted())
         {
             isSpectating.Value = true;
         }
@@ -62,6 +63,11 @@ public class PlayerData : NetworkBehaviour
         if (!IsOwner) { return; }
 
         myMovement.UpdateCamLogic(current);
+
+        foreach (AbilityHotbarItem item in hotbarItems)
+        {
+            item.UpdateTeamIcons(current);
+        }
     }
 
     void OnColorChanged(Color previous, Color current)

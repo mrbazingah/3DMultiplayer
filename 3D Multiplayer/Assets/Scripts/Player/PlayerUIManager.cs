@@ -15,6 +15,7 @@ public class PlayerUIManager : NetworkBehaviour
     [SerializeField] GameObject lockRotField;
     [SerializeField] GameObject tauntField;
     [SerializeField] GameObject crossair;
+    [SerializeField] GameObject abilityHotbar;
     [Header("Pause Menu")]
     [SerializeField] GameObject pauseMenu;
     [SerializeField] GameObject pausePanel;
@@ -40,6 +41,7 @@ public class PlayerUIManager : NetworkBehaviour
 
     PlayerMovement myMovement;
     LobbyUIManager lobbyUIManager;
+    GameManager gameManager;
 
     void Awake()
     {
@@ -75,6 +77,7 @@ public class PlayerUIManager : NetworkBehaviour
 
         pauseMenu.SetActive(false); 
         pausePanel.SetActive(true);
+        abilityHotbar.SetActive(false);
     }
 
     public override void OnNetworkSpawn()
@@ -85,6 +88,7 @@ public class PlayerUIManager : NetworkBehaviour
     void Start()
     {
         lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
+        gameManager = FindFirstObjectByType<GameManager>();
 
         sensitivitySlider.value = myMovement.GetLookSpeed();
     }
@@ -115,6 +119,8 @@ public class PlayerUIManager : NetworkBehaviour
     void Update()
     {
         SortFields();
+
+        abilityHotbar.SetActive(gameManager.GetGameStarted());
     }
 
     void SortFields()

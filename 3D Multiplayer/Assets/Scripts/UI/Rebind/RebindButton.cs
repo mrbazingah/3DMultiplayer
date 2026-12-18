@@ -40,7 +40,6 @@ public class RebindButton : MonoBehaviour
 
     void OnDisable()
     {
-        // Menu closed in the middle of a rebind
         if (rebindOperation == null) { return; }
 
         InputActionRebindingExtensions.RebindingOperation operation = rebindOperation;
@@ -53,7 +52,6 @@ public class RebindButton : MonoBehaviour
         }
     }
 
-    // Finds the keyboard/mouse binding, so gamepad bindings are left alone
     int FindBindingIndex()
     {
         bool wantsPart = !string.IsNullOrEmpty(compositePart);
@@ -83,7 +81,6 @@ public class RebindButton : MonoBehaviour
         rebindButton.gameObject.SetActive(false);
         waitingText.SetActive(true);
 
-        // Actions can't be rebound while they're enabled
         actionWasEnabled = action.enabled;
         action.Disable();
 
@@ -101,7 +98,6 @@ public class RebindButton : MonoBehaviour
 
     void FinishRebind(bool completed)
     {
-        // Already cleaned up by OnDisable
         if (rebindOperation == null) { return; }
 
         rebindOperation.Dispose();
