@@ -102,7 +102,7 @@ public class PlayerMovement : NetworkBehaviour
 
         defaultPivotLocalPos = camPivot.localPosition;
 
-        string saveKey = PlayerUIManager.SaveKey + "_Sensitivity";
+        string saveKey = "_Sensitivity";
         if (PlayerPrefs.HasKey(saveKey))
         {
             lookSpeed = PlayerPrefs.GetFloat(saveKey);

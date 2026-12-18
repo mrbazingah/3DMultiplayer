@@ -7,8 +7,6 @@ using UnityEngine.UI;
 
 public class PlayerUIManager : NetworkBehaviour
 {
-    public static string SaveKey = "PlayerUI";
-
     [Header("HUD")]
     [SerializeField] TextMeshProUGUI healthText;
     [SerializeField] TextMeshProUGUI ammoText;
@@ -47,11 +45,11 @@ public class PlayerUIManager : NetworkBehaviour
     {
         myMovement = GetComponent<PlayerMovement>();
 
-        float sfx = PlayerPrefs.GetFloat(SaveKey + "_SfxVolume", AudioManager.Instance.GetSfxVolume());
+        float sfx = PlayerPrefs.GetFloat("_SfxVolume", AudioManager.Instance.GetSfxVolume());
         sfxSlider.value = sfx;
         AudioManager.Instance.SetSfxVolume(sfx);
 
-        float music = PlayerPrefs.GetFloat(SaveKey + "_MusicVolume", AudioManager.Instance.GetMusicVolume());
+        float music = PlayerPrefs.GetFloat("_MusicVolume", AudioManager.Instance.GetMusicVolume());
         musicSlider.value = music;
         AudioManager.Instance.SetMusicVolume(music);
 
@@ -88,7 +86,6 @@ public class PlayerUIManager : NetworkBehaviour
     {
         lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
 
-        // Placed here so it syncs with the PlayerPrefs load in PlayerMovement
         sensitivitySlider.value = myMovement.GetLookSpeed();
     }
 
@@ -245,7 +242,7 @@ public class PlayerUIManager : NetworkBehaviour
         float value = sfxSlider.value;
         AudioManager.Instance.SetSfxVolume(value);
 
-        PlayerPrefs.SetFloat(SaveKey + "_SfxVolume", value);
+        PlayerPrefs.SetFloat("_SfxVolume", value);
     }
 
     public void OnMusicSliderChanged()
@@ -255,7 +252,7 @@ public class PlayerUIManager : NetworkBehaviour
         float value = musicSlider.value;
         AudioManager.Instance.SetMusicVolume(value);
 
-        PlayerPrefs.SetFloat(SaveKey + "_MusicVolume", value);
+        PlayerPrefs.SetFloat("_MusicVolume", value);
     }
 
     public void OnSensitivitySliderChanged()
@@ -265,7 +262,7 @@ public class PlayerUIManager : NetworkBehaviour
         float value = sensitivitySlider.value;
         myMovement.SetSensitivity(value);
 
-        PlayerPrefs.SetFloat(SaveKey + "_Sensitivity", value);
+        PlayerPrefs.SetFloat("_Sensitivity", value);
     }
 
     public void OnQuitButtonClicked()
