@@ -156,16 +156,15 @@ public class PlayerShooting : NetworkBehaviour
         }
 
         bool didHit = hit.collider != null;
-        PlayShootEffectsRpc(didHit, hit.point, didHit ? Quaternion.LookRotation(hit.normal) : Quaternion.identity);
+        Vector3 endPos = didHit ? hit.point : origin + direction * shootRange;
+        Quaternion hitRot = didHit ? Quaternion.LookRotation(hit.normal) : Quaternion.identity;
+        PlayShootEffectsRpc(didHit, endPos, hitRot);
     }
 
     [Rpc(SendTo.Everyone)]
-    void PlayShootEffectsRpc(bool didHit, Vector3 hitPos, Quaternion hitRot)
+    void PlayShootEffectsRpc(bool didHit, Vector3 endPos, Quaternion hitRot)
     {
-        if (didHit)
-        {
-            StartCoroutine(localGun.SpawnBulletTrail(hitPos, hitRot));
-        }
+        StartCoroutine(localGun.SpawnBulletTrail(didHit, endPos, hitRot));
 
         localGun.PlayMuzzleFlash();
         PlayShootSfx();

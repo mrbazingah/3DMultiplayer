@@ -9,7 +9,7 @@ public class LocalGun : MonoBehaviour
     [SerializeField] GameObject wallImpactEffect;
     [SerializeField] float destroyDelay;
 
-    public IEnumerator SpawnBulletTrail(Vector3 hitPos, Quaternion hitRot)
+    public IEnumerator SpawnBulletTrail(bool didHit, Vector3 endPos, Quaternion hitRot)
     {
         TrailRenderer trail = Instantiate(bulletTrail, bulletSpawnPoint.position, Quaternion.identity);
         Vector3 startPos = trail.transform.position;
@@ -17,17 +17,20 @@ public class LocalGun : MonoBehaviour
 
         while (time < 1f)
         {
-            trail.transform.position = Vector3.Lerp(startPos, hitPos, time);
+            trail.transform.position = Vector3.Lerp(startPos, endPos, time);
             time += Time.deltaTime / trail.time;
 
             yield return null;
         }
 
-        trail.transform.position = hitPos;
+        trail.transform.position = endPos;
         Destroy(trail.gameObject, trail.time);
 
-        GameObject spawnedImpactEffect = Instantiate(wallImpactEffect, hitPos, hitRot);
-        Destroy(spawnedImpactEffect, destroyDelay);
+        if (didHit)
+        {
+            GameObject spawnedImpactEffect = Instantiate(wallImpactEffect, endPos, hitRot);
+            Destroy(spawnedImpactEffect, destroyDelay);
+        }
     }
 
     public void PlayMuzzleFlash()
