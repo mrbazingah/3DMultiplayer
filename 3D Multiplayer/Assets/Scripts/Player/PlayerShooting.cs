@@ -223,6 +223,12 @@ public class PlayerShooting : NetworkBehaviour
         AudioManager.Instance.PlaySfx(AudioManager.Instance.reloadSfx, transform);
     }
 
+    public void ResetAmmo()
+    {
+        ammo.Value = maxAmmo;
+        isReloading.Value = false;
+    }
+
     public override void OnNetworkDespawn()
     {
         ammo.OnValueChanged -= OnAmmoChanged;

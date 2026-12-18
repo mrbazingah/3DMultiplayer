@@ -288,6 +288,7 @@ public class GameManager : NetworkBehaviour
                 player.GetComponent<DecoyAbility>().DespawnAllDecoys();
                 player.GetComponent<PlayerModelManager>().ResetForNewRound();
                 player.GetComponent<PlayerHealth>().ResetHealth();
+                player.GetComponent<PlayerShooting>().ResetAmmo();
             }
         }
     }
