@@ -514,4 +514,16 @@ public class PlayerModelManager : NetworkBehaviour
     {
         return lockRotation.Value;
     }
+
+    public GameObject GetLocalGunModel()
+    {
+        if (IsOwner)
+        {
+            return ownerGunModel;
+        }
+        else
+        {
+            return clientGunModel;
+        }
+    }
 }

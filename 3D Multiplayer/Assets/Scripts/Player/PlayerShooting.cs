@@ -31,6 +31,7 @@ public class PlayerShooting : NetworkBehaviour
     Animator myAnimator;
     PlayerData myData;
     PlayerHealth myHealth;
+    LocalGun localGun;
 
     void Awake()
     {
@@ -52,6 +53,8 @@ public class PlayerShooting : NetworkBehaviour
         ammo.OnValueChanged += OnAmmoChanged;
         isReloading.OnValueChanged += OnReloadingChanged;
         OnAmmoChanged(0, ammo.Value);
+
+        localGun = myModelManager.GetLocalGunModel().GetComponent<LocalGun>();
     }
 
     void Start()
@@ -113,7 +116,6 @@ public class PlayerShooting : NetworkBehaviour
         if (ammo.Value <= 0 || isReloading.Value) { return; }
 
         ammo.Value--;
-        PlayShootSfxRpc();
 
         RaycastHit hit;
         if (Physics.Raycast(origin, direction, out hit, shootRange, targetLayer))
@@ -125,9 +127,10 @@ public class PlayerShooting : NetworkBehaviour
 
             if (targetHealth != null && targetData != null)
             {
-                if (targetData.GetPlayerTeam().Value == myData.GetPlayerTeam().Value) { return; }
-
-                targetHealth.TakeDamage(bulletDamage);
+                if (targetData.GetPlayerTeam().Value != myData.GetPlayerTeam().Value)
+                {
+                    targetHealth.TakeDamage(bulletDamage);
+                }
             }
             else if (hit.transform.TryGetComponent(out Prop _))
             {
@@ -151,10 +154,23 @@ public class PlayerShooting : NetworkBehaviour
         {
             Debug.Log("Missed target");
         }
+
+        bool didHit = hit.collider != null;
+        Vector3 endPos = didHit ? hit.point : origin + direction * shootRange;
+        Quaternion hitRot = didHit ? Quaternion.LookRotation(hit.normal) : Quaternion.identity;
+        PlayShootEffectsRpc(didHit, endPos, hitRot);
     }
 
     [Rpc(SendTo.Everyone)]
-    void PlayShootSfxRpc()
+    void PlayShootEffectsRpc(bool didHit, Vector3 endPos, Quaternion hitRot)
+    {
+        StartCoroutine(localGun.SpawnBulletTrail(didHit, endPos, hitRot));
+
+        localGun.PlayMuzzleFlash();
+        PlayShootSfx();
+    }
+
+    void PlayShootSfx()
     {
         AudioManager.Instance.PlaySfx(AudioManager.Instance.shootSfx, transform);
     }
