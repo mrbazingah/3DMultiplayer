@@ -101,6 +101,16 @@ public class Ability : NetworkBehaviour
         return cooldown;
     }
 
+    public float GetDurationRemaining()
+    {
+        return Mathf.Max(0f, (float)(activeUntil.Value - ServerTime));
+    }
+
+    public float GetDuration()
+    {
+        return duration;
+    }
+
     public bool GetAbilityActive()
     {
         return abilityActive;

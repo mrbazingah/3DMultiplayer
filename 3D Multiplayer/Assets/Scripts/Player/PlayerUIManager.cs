@@ -41,11 +41,12 @@ public class PlayerUIManager : NetworkBehaviour
 
     PlayerMovement myMovement;
     LobbyUIManager lobbyUIManager;
-    GameManager gameManager;
+    PlayerData myData;
 
     void Awake()
     {
         myMovement = GetComponent<PlayerMovement>();
+        myData = GetComponent<PlayerData>();
 
         float sfx = PlayerPrefs.GetFloat("_SfxVolume", AudioManager.Instance.GetSfxVolume());
         sfxSlider.value = sfx;
@@ -88,7 +89,6 @@ public class PlayerUIManager : NetworkBehaviour
     void Start()
     {
         lobbyUIManager = FindFirstObjectByType<LobbyUIManager>();
-        gameManager = FindFirstObjectByType<GameManager>();
 
         sensitivitySlider.value = myMovement.GetLookSpeed();
     }
@@ -120,7 +120,7 @@ public class PlayerUIManager : NetworkBehaviour
     {
         SortFields();
 
-        abilityHotbar.SetActive(gameManager.GetGameStarted());
+        abilityHotbar.SetActive(myData.GetPlayerTeam().Value != GameManager.Team.None);
     }
 
     void SortFields()

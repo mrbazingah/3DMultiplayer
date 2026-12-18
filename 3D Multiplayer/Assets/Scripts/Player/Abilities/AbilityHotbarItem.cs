@@ -15,25 +15,17 @@ public class AbilityHotbarItem : MonoBehaviour
     [SerializeField] InputActionReference actionRef;
 
     bool isHunter;
-    float cooldown;
-    float currentCooldown;
 
     AbilityManager myAbilityManager;
-    GameManager gameManager;
 
     void Awake()
     {
         myAbilityManager = GetComponentInParent<AbilityManager>();
     }
 
-    void Start()
-    {
-        gameManager = FindFirstObjectByType<GameManager>();
-    }
-
     public void UpdateTeamIcons(GameManager.Team team)
     {
-        if (team == GameManager.Team.None || hunterIcon == null || propIcon == null || !gameManager.GetGameStarted()) { return; }
+        if (team == GameManager.Team.None || hunterIcon == null || propIcon == null) { return; }
 
         isHunter = team == GameManager.Team.Hunters;
         iconImage.sprite = isHunter ? hunterIcon : propIcon;
@@ -41,16 +33,24 @@ public class AbilityHotbarItem : MonoBehaviour
 
     void Update()
     {
-        if (!gameManager.GetGameStarted()) { return; }
-
         UpdateTimer();
         UpdateInput();
     }
 
     void UpdateTimer()
     {
-        currentCooldown = myAbilityManager.GetTeamAbilities()[abilityIndex].GetCooldownRemaining();
-        timer.fillAmount = currentCooldown / cooldown;
+        Ability[] abilities = myAbilityManager.GetTeamAbilities();
+        if (abilities == null) { return; }
+
+        Ability ability = abilities[abilityIndex];
+        if (ability.IsActive() && ability.GetDuration() > 0f)
+        {
+            timer.fillAmount = 1f - ability.GetDurationRemaining() / ability.GetDuration();
+        }
+        else
+        {
+            timer.fillAmount = ability.GetCooldownRemaining() / ability.GetCooldown();
+        }
     }
 
     void UpdateInput()

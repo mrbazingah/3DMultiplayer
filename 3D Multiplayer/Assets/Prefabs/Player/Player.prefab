@@ -7061,6 +7061,7 @@ MonoBehaviour:
   hunterAbilities:
   - {fileID: 3742388957930426497}
   - {fileID: -1871182730713673068}
+  - {fileID: 3742388957930426497}
   propAbilities:
   - {fileID: 2219695750188894955}
   - {fileID: -28013347410862029}
@@ -7201,7 +7202,7 @@ MonoBehaviour:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
-    m_InternalValue: 0
+    m_InternalValue: 1
   playerColor:
     UpdateTraits:
       MinSecondsBetweenUpdates: 0
