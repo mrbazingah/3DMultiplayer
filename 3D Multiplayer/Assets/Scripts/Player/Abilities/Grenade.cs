@@ -9,6 +9,7 @@ public class Grenade : NetworkBehaviour
     [SerializeField] float explosionRadius;
     [SerializeField] int explosionDamage;
     [SerializeField] LayerMask damageLayer;
+    [SerializeField] LayerMask obstacleLayer;
     [SerializeField] GameObject explosionParticles;
     [SerializeField] float particleDestroyDelay;
     [SerializeField] TagReference decoyTag;
@@ -43,8 +44,12 @@ public class Grenade : NetworkBehaviour
         HashSet<NetworkObject> destroyedDecoys = new HashSet<NetworkObject>();
 
         Vector3 pos = transform.position;
+        Vector3 origin = pos + Vector3.up * 0.2f;
+
         foreach (Collider col in Physics.OverlapSphere(pos, explosionRadius, damageLayer))
         {
+            if (IsBehindWall(origin, col)) { continue; }
+
             Prop prop = col.GetComponentInParent<Prop>();
             if (prop != null && decoyTag.Matches(prop))
             {
@@ -85,5 +90,10 @@ public class Grenade : NetworkBehaviour
         Destroy(explosion, particleDestroyDelay);
 
         AudioManager.Instance.PlaySfx(AudioManager.Instance.explosionSfx, explosion.transform);
+    }
+
+    bool IsBehindWall(Vector3 origin, Collider target)
+    {
+        return Physics.Linecast(origin, target.bounds.center, obstacleLayer, QueryTriggerInteraction.Ignore);
     }
 }
