@@ -6541,7 +6541,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrenadeAbility
   ShowTopMostFoldoutHeaderGroup: 1
   abilityName: Grenade
-  cooldown: 35
+  cooldown: 1
   duration: 0
   requiredTeam: 1
   grenadePrefab: {fileID: 1260933133599687418, guid: 03f6bf5652e3cd8468774c8b9a21ca8a, type: 3}

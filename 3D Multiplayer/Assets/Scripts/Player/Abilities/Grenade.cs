@@ -40,17 +40,27 @@ public class Grenade : NetworkBehaviour
     void Explode()
     {
         HashSet<PlayerHealth> damaged = new HashSet<PlayerHealth>();
+        HashSet<NetworkObject> destroyedDecoys = new HashSet<NetworkObject>();
 
         Vector3 pos = transform.position;
         foreach (Collider col in Physics.OverlapSphere(pos, explosionRadius, damageLayer))
         {
-            if (decoyTag.Matches(col))
+            Prop prop = col.GetComponentInParent<Prop>();
+            if (prop != null && decoyTag.Matches(prop))
             {
-                col.GetComponent<NetworkObject>().Despawn();
+                NetworkObject decoy = prop.GetComponent<NetworkObject>();
+                if (decoy != null && decoy.IsSpawned && destroyedDecoys.Add(decoy))
+                {
+                    decoy.Despawn();
 
-                PlayerHealth throwerHealth = thrower.GetComponent<PlayerHealth>();
-                int selfdamage = thrower.GetComponent<PlayerShooting>().GetDecoySelfDamage();
-                throwerHealth.TakeDamage(selfdamage);
+                    if (thrower != null)
+                    {
+                        int selfDamage = thrower.GetComponent<PlayerShooting>().GetDecoySelfDamage();
+                        thrower.GetComponent<PlayerHealth>().TakeDamage(selfDamage);
+                    }
+                }
+
+                continue;
             }
 
             PlayerHealth health = col.GetComponentInParent<PlayerHealth>();
@@ -72,6 +82,8 @@ public class Grenade : NetworkBehaviour
     void ExplosionEffectsRpc(Vector3 pos)
     {
         GameObject explosion = Instantiate(explosionParticles, pos, Quaternion.identity);
+        Destroy(explosion, particleDestroyDelay);
+
         AudioManager.Instance.PlaySfx(AudioManager.Instance.explosionSfx, explosion.transform);
     }
 }

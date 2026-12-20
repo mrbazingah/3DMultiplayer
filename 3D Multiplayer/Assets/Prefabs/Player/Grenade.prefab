@@ -156,14 +156,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2108340051
+  GlobalObjectIdHash: 2276094524
   InScenePlacedSourceGlobalObjectIdHash: 2108340051
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 0
+  m_InScenePlaced: 1
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -202,15 +202,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Grenade
   ShowTopMostFoldoutHeaderGroup: 1
   detonationTime: 3
-  explosionRadius: 6
+  explosionRadius: 2
   explosionDamage: 50
   damageLayer:
     serializedVersion: 2
     m_Bits: 1344
   explosionParticles: {fileID: 5481530993414605263, guid: 7a12b40fb78f3694ea3ba5830db032b4, type: 3}
-  particleDestroyDelay: 5
+  particleDestroyDelay: 2
   decoyTag:
-    tagName: Untagged
+    tagName: Decoy
 --- !u!114 &3413387384298198898
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -25,6 +25,8 @@ public class GrenadeAbility : Ability
         NetworkObject grenade = Instantiate(grenadePrefab, spawnPos, Quaternion.LookRotation(camForward));
         grenade.Spawn();
 
+        grenade.GetComponent<Grenade>().AssignThrower(gameObject);
+
         Physics.IgnoreCollision(grenade.GetComponent<Collider>(), GetComponent<Collider>());
 
         Rigidbody rb = grenade.GetComponent<Rigidbody>();
