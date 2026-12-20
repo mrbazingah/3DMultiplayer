@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5939562230467397769}
   - component: {fileID: 5321107570048712661}
   - component: {fileID: 2740467648137417396}
+  - component: {fileID: 1152798749569234088}
   - component: {fileID: 1260933133599687418}
   - component: {fileID: 4731419244462310824}
   - component: {fileID: 4770797034732194863}
@@ -119,9 +120,30 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 1
   m_IsKinematic: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 0
-  m_CollisionDetection: 0
+  m_CollisionDetection: 2
+--- !u!135 &1152798749569234088
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8575901157442068458}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.13722587
+  m_Center: {x: 0.006450221, y: 0.06227172, z: -0.006901592}
 --- !u!114 &1260933133599687418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -134,14 +156,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 114393864
+  GlobalObjectIdHash: 2108340051
   InScenePlacedSourceGlobalObjectIdHash: 2108340051
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -180,7 +202,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Grenade
   ShowTopMostFoldoutHeaderGroup: 1
   detonationTime: 3
+  explosionRadius: 6
+  explosionDamage: 50
+  damageLayer:
+    serializedVersion: 2
+    m_Bits: 1344
   explosionParticles: {fileID: 5481530993414605263, guid: 7a12b40fb78f3694ea3ba5830db032b4, type: 3}
+  particleDestroyDelay: 5
+  decoyTag:
+    tagName: Untagged
 --- !u!114 &3413387384298198898
 MonoBehaviour:
   m_ObjectHideFlags: 0
