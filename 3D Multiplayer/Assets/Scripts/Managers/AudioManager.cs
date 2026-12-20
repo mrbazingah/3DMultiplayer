@@ -12,6 +12,7 @@ public class AudioManager : MonoBehaviour
     [field:SerializeField] public AudioClip propSwapSfx { get; private set; }
     [field:SerializeField] public AudioClip propInvisSfx { get; private set; }
     [field:SerializeField] public AudioClip propTauntSfx { get; private set; }
+    [field:SerializeField] public AudioClip explosionSfx { get; private set; }
     
     [SerializeField] AudioClip[] footstepsSfx;
     [SerializeField] GameObject audioSourcePrefab;
