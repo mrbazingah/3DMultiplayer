@@ -58,11 +58,10 @@ public class Grenade : NetworkBehaviour
                 {
                     decoy.Despawn();
 
-                    if (thrower != null)
-                    {
-                        int selfDamage = thrower.GetComponent<PlayerShooting>().GetDecoySelfDamage();
-                        thrower.GetComponent<PlayerHealth>().TakeDamage(selfDamage);
-                    }
+                    if (thrower != null) { continue; }
+                    
+                    int selfDamage = thrower.GetComponent<PlayerShooting>().GetDecoySelfDamage();
+                    thrower.GetComponent<PlayerHealth>().TakeDamage(selfDamage);
                 }
 
                 continue;
