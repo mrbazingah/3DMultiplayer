@@ -6748,6 +6748,7 @@ GameObject:
   - component: {fileID: -28013347410862029}
   - component: {fileID: -1871182730713673068}
   - component: {fileID: 4567208540014908819}
+  - component: {fileID: -7637128957623905037}
   - component: {fileID: 1154854785234064690}
   - component: {fileID: 1046686182426769148}
   - component: {fileID: -2791437134436670039}
@@ -7061,7 +7062,7 @@ MonoBehaviour:
   hunterAbilities:
   - {fileID: 3742388957930426497}
   - {fileID: -1871182730713673068}
-  - {fileID: 3742388957930426497}
+  - {fileID: -7637128957623905037}
   propAbilities:
   - {fileID: 2219695750188894955}
   - {fileID: -28013347410862029}
@@ -7185,6 +7186,27 @@ MonoBehaviour:
   spawnedDecoys: []
   decoyTag:
     tagName: Decoy
+--- !u!114 &-7637128957623905037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3338395985008094567}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1619485dd69963045bb8b60927a4825f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GrenadeAbility
+  ShowTopMostFoldoutHeaderGroup: 1
+  abilityName: Grenade
+  cooldown: 35
+  duration: 0
+  requiredTeam: 1
+  grenadePrefab: {fileID: 1260933133599687418, guid: 03f6bf5652e3cd8468774c8b9a21ca8a, type: 3}
+  throwForce: 5
+  upwardForce: 3
+  spawnDistance: 0.5
 --- !u!114 &1154854785234064690
 MonoBehaviour:
   m_ObjectHideFlags: 0
