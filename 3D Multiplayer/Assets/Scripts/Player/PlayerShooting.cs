@@ -235,4 +235,9 @@ public class PlayerShooting : NetworkBehaviour
         isReloading.OnValueChanged -= OnReloadingChanged;
         myData.GetPlayerTeam().OnValueChanged -= OnTeamChanged;
     }
+
+    public int GetDecoySelfDamage()
+    {
+        return decoySelfDamage;
+    }
 }
