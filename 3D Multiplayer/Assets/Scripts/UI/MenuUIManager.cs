@@ -24,6 +24,8 @@ public class MenuUIManager : MonoBehaviour
 
     public void OnEnter(InputValue value)
     {
+        if (!codePanel.activeSelf) { return; }
+
         OnCodeSubmitButtonClicked();
     }
 
