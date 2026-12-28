@@ -61,9 +61,18 @@ public class DecoyAbility : Ability
 
         NetworkObject decoyNetObj = decoy.GetComponent<NetworkObject>();
         decoyNetObj.Spawn();
+        decoy.GetComponent<Prop>().Despawned += OnDecoyDespawned;
 
         spawnedDecoys.Add(decoyNetObj);
         decoyCount.Value++;
+    }
+
+    void OnDecoyDespawned(NetworkObject decoy)
+    {
+        if (IsSpawned && spawnedDecoys.Remove(decoy))
+        {
+            decoyCount.Value--;
+        }
     }
 
     public override void OnNetworkDespawn()
@@ -79,7 +88,8 @@ public class DecoyAbility : Ability
     {
         if (!IsServer) { return; }
 
-        foreach (NetworkObject decoy in spawnedDecoys)
+        // Copy, because despawning a decoy removes it from the list
+        foreach (NetworkObject decoy in spawnedDecoys.ToArray())
         {
             if (decoy != null && decoy.IsSpawned)
             {

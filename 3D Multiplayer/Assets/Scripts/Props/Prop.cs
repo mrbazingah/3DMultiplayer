@@ -1,9 +1,17 @@
+using System;
 using Unity.Netcode;
 using UnityEngine;
 
 public class Prop : NetworkBehaviour
 {
     [field:SerializeField] public PropType propType { get; private set; }
+
+    public event Action<NetworkObject> Despawned;
+
+    public override void OnNetworkDespawn()
+    {
+        Despawned?.Invoke(NetworkObject);
+    }
 
     public enum PropType
     {
