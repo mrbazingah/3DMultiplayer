@@ -19,6 +19,8 @@ public class PlayerModelManager : NetworkBehaviour
     [SerializeField] GameObject clientGunModel;
     [Space]
     [SerializeField] Material silhouetteMat;
+    [Space]
+    [SerializeField] InputIndicator lockRotInd;
 
     [Header("Spine Lean")]
     [SerializeField] Animator rigAnimator;
@@ -40,7 +42,6 @@ public class PlayerModelManager : NetworkBehaviour
     PlayerHealth myHealth;
     Collider myCollider;
     Rigidbody myRigidbody;
-    PlayerUIManager myUiManager;
     PlayerData myData;
     DecoyAbility myDecoyAbility;
 
@@ -50,7 +51,6 @@ public class PlayerModelManager : NetworkBehaviour
         myHealth = GetComponent<PlayerHealth>();
         myCollider = GetComponent<Collider>();
         myRigidbody = GetComponent<Rigidbody>();
-        myUiManager = GetComponent<PlayerUIManager>();
         myData = GetComponent<PlayerData>();
         myDecoyAbility = GetComponent<DecoyAbility>();
     }
@@ -156,7 +156,7 @@ public class PlayerModelManager : NetworkBehaviour
 
         if (IsOwner)
         {
-            myUiManager.SetLockRotField(canSwap, GetLockText(lockRotation.Value));
+            lockRotInd.SetIndicator(canSwap, GetLockText(lockRotation.Value));
         }
     }
 
@@ -365,7 +365,7 @@ public class PlayerModelManager : NetworkBehaviour
 
         if (IsOwner)
         {
-            myUiManager.SetLockRotField(canSwap && !spectating, GetLockText(lockRotation.Value));
+            lockRotInd.SetIndicator(canSwap && !spectating, GetLockText(lockRotation.Value));
         }
     }
 
@@ -409,7 +409,7 @@ public class PlayerModelManager : NetworkBehaviour
     {
         if (!IsOwner || !canSwap) { return; }
 
-        myUiManager.SetLockRotField(true, GetLockText(current));
+        lockRotInd.SetIndicator(true, GetLockText(current));
     }
 
     string GetLockText(bool isLocked)

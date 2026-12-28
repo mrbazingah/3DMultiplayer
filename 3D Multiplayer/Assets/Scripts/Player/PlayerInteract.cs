@@ -8,15 +8,14 @@ public class PlayerInteract : NetworkBehaviour
     [SerializeField] LayerMask blockingLayer;
     [SerializeField] Transform camPivot;
     [SerializeField] float detectionRange;
+    [SerializeField] InputIndicator interactInd;
 
     PlayerModelManager myModelManager;
-    PlayerUIManager myUiManager;
     PlayerData myData;
 
     void Awake()
     {
         myModelManager = GetComponent<PlayerModelManager>();
-        myUiManager = GetComponent<PlayerUIManager>();
         myData = GetComponent<PlayerData>();
     }
 
@@ -26,14 +25,14 @@ public class PlayerInteract : NetworkBehaviour
 
         if (myData.IsSpectating())
         {
-            myUiManager.SetInteractField(false, "");
+            interactInd.SetIndicator(false, "");
             return;
         }
 
         GameObject detectedObject = GetDetectedObject();
         if (detectedObject == null) 
         {
-            myUiManager.SetInteractField(false, "");
+            interactInd.SetIndicator(false, "");
             return; 
         }
 
@@ -41,19 +40,19 @@ public class PlayerInteract : NetworkBehaviour
         {
             bool isOpen = door.GetIsOpen();
             string action = isOpen ? "Close" : "Open";
-            myUiManager.SetInteractField(true, action);
+            interactInd.SetIndicator(true, action);
         }
         else if (detectedObject.layer == LayerMask.NameToLayer("Prop") && myData.GetPlayerTeam().Value == GameManager.Team.Props)
         {
-            myUiManager.SetInteractField(true, "Swap");
+            interactInd.SetIndicator(true, "Swap");
         }
         else if (detectedObject.layer == LayerMask.NameToLayer("LobbyUI"))
         {
-            myUiManager.SetInteractField(true, "Interact");
+            interactInd.SetIndicator(true, "Interact");
         }
         else
         {
-            myUiManager.SetInteractField(false, "");
+            interactInd.SetIndicator(false, "");
         }
     }
 

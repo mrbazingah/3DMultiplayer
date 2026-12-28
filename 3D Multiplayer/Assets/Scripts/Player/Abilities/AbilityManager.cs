@@ -8,14 +8,13 @@ public class AbilityManager : NetworkBehaviour
     [SerializeField] Ability[] hunterAbilities;
     [SerializeField] Ability[] propAbilities;
     [SerializeField] int selectedAbilitySlot;
+    [SerializeField] InputIndicator tauntInd;
 
     PlayerData myData;
-    PlayerUIManager myUiManager;
 
     void Awake()
     {
         myData = GetComponent<PlayerData>();
-        myUiManager = GetComponent<PlayerUIManager>();
     }
 
     void Update()
@@ -23,7 +22,7 @@ public class AbilityManager : NetworkBehaviour
         if (!IsOwner) { return; }
 
         bool canTaunt = myData.GetPlayerTeam().Value == GameManager.Team.Props && !myData.IsSpectating();
-        myUiManager.SetTauntField(canTaunt, "Taunt");
+        tauntInd.SetIndicator(canTaunt, "Taunt");
     }
 
     public void OnAbility1(InputValue value) { UseAbility(value, 0); }

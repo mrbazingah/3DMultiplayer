@@ -11,11 +11,9 @@ public class PlayerUIManager : NetworkBehaviour
     [SerializeField] TextMeshProUGUI healthText;
     [SerializeField] TextMeshProUGUI ammoText;
     [SerializeField] GameObject playerCanvas;
-    [SerializeField] GameObject interactField;
-    [SerializeField] GameObject lockRotField;
-    [SerializeField] GameObject tauntField;
     [SerializeField] GameObject crossair;
     [SerializeField] GameObject abilityHotbar;
+    [SerializeField] RectTransform[] inputIndicators;
     [Header("Pause Menu")]
     [SerializeField] GameObject pauseMenu;
     [SerializeField] GameObject pausePanel;
@@ -25,18 +23,13 @@ public class PlayerUIManager : NetworkBehaviour
     [SerializeField] Slider sfxSlider;
     [SerializeField] Slider musicSlider;
     [SerializeField] Slider sensitivitySlider;
-    [Header("Field Pos")]
+    [Header("Indicator Pos")]
     [SerializeField] Vector3 startPos;
     [SerializeField] float yOffset;
 
-    TextMeshProUGUI interactFieldText;
-    TextMeshProUGUI lockRotFieldText;
-    TextMeshProUGUI tauntFieldText;
-
     bool pauseMenuActive;
     bool canPause;
-
-    List<RectTransform> keyFields;
+    
     List<GameObject> menus;
 
     PlayerMovement myMovement;
@@ -56,18 +49,10 @@ public class PlayerUIManager : NetworkBehaviour
         musicSlider.value = music;
         AudioManager.Instance.SetMusicVolume(music);
 
-        interactFieldText = interactField.GetComponent<TextMeshProUGUI>();
-        lockRotFieldText = lockRotField.GetComponent<TextMeshProUGUI>();
-        tauntFieldText = tauntField.GetComponent<TextMeshProUGUI>();
-
-        keyFields = new List<RectTransform> {interactField.GetComponent<RectTransform>(), lockRotField.GetComponent<RectTransform>(), tauntField.GetComponent<RectTransform>() };
-
         canPause = true;
 
         SetAmmoTextActive(false);
         SetHealthTextActive(false);
-        SetInteractField(false, "");
-        SetLockRotField(false, "");
 
         menus = new List<GameObject> { pausePanel, optionsPanel, controlsPanel };
         foreach (GameObject menu in menus)
@@ -115,18 +100,16 @@ public class PlayerUIManager : NetworkBehaviour
     }
     #endregion
 
-    #region Fields
     void Update()
     {
-        SortFields();
-
+        SortIndicators();
         abilityHotbar.SetActive(myData.GetPlayerTeam().Value != GameManager.Team.None);
     }
 
-    void SortFields()
+    void SortIndicators()
     {
         List<RectTransform> activeFields = new List<RectTransform>();
-        foreach (RectTransform rt in keyFields)
+        foreach (RectTransform rt in inputIndicators)
         {
             if (rt == null) { continue; }
 
@@ -146,28 +129,6 @@ public class PlayerUIManager : NetworkBehaviour
             activeFields[i].anchoredPosition = startPos + offset;
         }
     }
-
-    public void SetInteractField(bool isActive, string action)
-    {
-        SetField(interactField, interactFieldText, "E", isActive, action);
-    }
-
-    public void SetLockRotField(bool isActive, string action)
-    {
-        SetField(lockRotField, lockRotFieldText, "R", isActive, action);
-    }
-
-    public void SetTauntField(bool isActive, string action)
-    {
-        SetField(tauntField, tauntFieldText, "T", isActive, action);
-    }
-
-    void SetField(GameObject field, TextMeshProUGUI fieldText, string key, bool isActive, string action)
-    {
-        field.SetActive(isActive);
-        fieldText.text = $"[{key}] {action}";
-    }
-    #endregion
 
     public void OnEscape(InputValue value)
     {
