@@ -260,8 +260,8 @@ public class GameManager : NetworkBehaviour
     
     public void OnRestartGame()
     {
-        RestartGameServerRpc();
         restartButton.interactable = false;
+        RestartGameServerRpc();
     }
 
     [Rpc(SendTo.Server)]
