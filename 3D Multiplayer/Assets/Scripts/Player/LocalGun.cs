@@ -5,6 +5,7 @@ public class LocalGun : MonoBehaviour
 {
     [SerializeField] ParticleSystem muzzleFlash;
     [SerializeField] TrailRenderer bulletTrail;
+    [SerializeField] float bulletTrailSpeed = 300f;
     [SerializeField] Transform bulletSpawnPoint;
     [SerializeField] GameObject wallImpactEffect;
     [SerializeField] float destroyDelay;
@@ -12,15 +13,12 @@ public class LocalGun : MonoBehaviour
     public IEnumerator SpawnBulletTrail(bool didHit, Vector3 endPos, Quaternion hitRot)
     {
         TrailRenderer trail = Instantiate(bulletTrail, bulletSpawnPoint.position, Quaternion.identity);
-        Vector3 startPos = trail.transform.position;
-        float time = 0f;
 
-        while (time < 1f)
+        while (trail.transform.position != endPos)
         {
-            trail.transform.position = Vector3.Lerp(startPos, endPos, time);
-            time += Time.deltaTime / trail.time;
-
             yield return null;
+
+            trail.transform.position = Vector3.MoveTowards(trail.transform.position, endPos, bulletTrailSpeed * Time.deltaTime);
         }
 
         trail.transform.position = endPos;
