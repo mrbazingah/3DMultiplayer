@@ -62,7 +62,7 @@ public class GameManager : NetworkBehaviour
     {
         if (NetworkManager.Singleton == null)
         {
-            Debug.LogError("No Network Manager found");
+            Debug.LogError("[GameManager] No Network Manager found");
             SceneManager.LoadScene("Main Menu Scene");
         }
 
@@ -319,7 +319,7 @@ public class GameManager : NetworkBehaviour
     {
         if (players.Count == 0)
         {
-            Debug.LogWarning("No players to teleport");
+            Debug.LogWarning("[GameManager] No players to teleport");
             return;
         }
 

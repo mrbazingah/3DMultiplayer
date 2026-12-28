@@ -120,7 +120,7 @@ public class PlayerShooting : NetworkBehaviour
         RaycastHit hit;
         if (Physics.Raycast(origin, direction, out hit, shootRange, targetLayer))
         {
-            Debug.Log("Hit target");
+            Debug.Log("[PlayerShooting] Hit target");
 
             PlayerHealth targetHealth = hit.transform.GetComponentInParent<PlayerHealth>();
             PlayerData targetData = hit.transform.GetComponentInParent<PlayerData>();
@@ -142,17 +142,17 @@ public class PlayerShooting : NetworkBehaviour
                 {
                     hit.transform.GetComponent<NetworkObject>().Despawn();
 
-                    Debug.Log("Hit Decoy");
+                    Debug.Log("[PlayerShooting] Hit Decoy");
                 }
                 else
                 {
-                    Debug.Log("Hit Prop");
+                    Debug.Log("[PlayerShooting] Hit Prop");
                 }
             }
         }
         else
         {
-            Debug.Log("Missed target");
+            Debug.Log("[PlayerShooting] Missed target");
         }
 
         bool didHit = hit.collider != null;
@@ -192,6 +192,8 @@ public class PlayerShooting : NetworkBehaviour
         if (isReloading.Value || isShooting || ammo.Value == maxAmmo) { return; }
 
         ReloadServerRpc();
+
+        Debug.Log("[PlayerShooting] Reloaded");
     }
 
     [Rpc(SendTo.Server)]

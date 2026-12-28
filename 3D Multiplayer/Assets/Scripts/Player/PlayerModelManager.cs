@@ -113,7 +113,6 @@ public class PlayerModelManager : NetworkBehaviour
 
     void SetupSpineBones()
     {
-        // Humanoid rigs expose the bones through the animator, generic rigs have to be assigned in the inspector
         if (spineBones == null || spineBones.Length == 0)
         {
             if (rigAnimator == null)
@@ -123,7 +122,7 @@ public class PlayerModelManager : NetworkBehaviour
 
             if (rigAnimator == null || !rigAnimator.isHuman)
             {
-                Debug.LogWarning("No humanoid rig found, assign spine bones manually for spine lean");
+                Debug.LogWarning("[PlayerModelManager] No humanoid rig found, assign spine bones manually for spine lean");
                 return;
             }
 
@@ -198,16 +197,14 @@ public class PlayerModelManager : NetworkBehaviour
         currentPropType.Value = propType;
         myDecoyAbility.DespawnAllDecoys();
 
-        // Falls back to the player's own max health when discarding, since None has no registry entry
         int newMaxHealth = propType != Prop.PropType.None ? propRegistry.GetHealth(propType) : myHealth.GetDefaultMaxHealth();
         myHealth.ApplyMaxHealth(newMaxHealth);
     }
 
-    // Updates player model on each client when variable changes
     void OnCurrentPropTypeChanged(Prop.PropType oldValue, Prop.PropType newValue)
     {
         ApplyPropModel();
-        Debug.Log("Prop changed from " + oldValue + " to " + newValue);
+        Debug.Log("[PlayerModelManager] Prop changed from " + oldValue + " to " + newValue);
     }
 
     void ApplyPropModel()
@@ -216,7 +213,6 @@ public class PlayerModelManager : NetworkBehaviour
 
         if (currentPropType.Value != Prop.PropType.None)
         {
-            // Gets the prop from registry and spawns it as a child of the player
             GameObject propPrefab = propRegistry.GetPrefab(currentPropType.Value);
             spawnedProp = Instantiate(propPrefab, transform);
 
@@ -235,7 +231,6 @@ public class PlayerModelManager : NetworkBehaviour
             myCollider.enabled = true;
         }
 
-        // If the player has a prop assigned and the prop model isn't null then use the model's collider, otherwise use the player's collider
         Collider spawnedCollider = currentPropType.Value != Prop.PropType.None ? spawnedProp.GetComponent<Collider>() : myCollider;
         Collider previousCollider = currentPropModel != null ? currentPropModel.GetComponent<Collider>() : myCollider;
 
@@ -246,7 +241,6 @@ public class PlayerModelManager : NetworkBehaviour
             currentPropModel.SetActive(false);
             Destroy(currentPropModel);
 
-            // Destroy() only happens at the end of the frame, so the reference is cleared now for GetCurrentModel()
             currentPropModel = null;
         }
 
@@ -260,7 +254,6 @@ public class PlayerModelManager : NetworkBehaviour
                 PlaySwapPropSfxRpc();
             }
 
-            // Updates renderers
             foreach (Renderer r in spawnedProp.GetComponentsInChildren<Renderer>(true))
             {
                 UpdateSilhouette(r);
@@ -381,7 +374,7 @@ public class PlayerModelManager : NetworkBehaviour
         }
 
 
-        Debug.Log("Discarded prop");
+        Debug.Log("[PlayerModelManager] Discarded prop");
     }
 
     public void OnLock(InputValue value)
@@ -402,6 +395,12 @@ public class PlayerModelManager : NetworkBehaviour
         if (lockRotation.Value)
         {
             savedRotation.Value = currentRotation;
+
+            Debug.Log("[PlayerModelManager] Rotation locked");
+        }
+        else
+        {
+            Debug.Log("[PlayerModelManager] Rotation unlocked");
         }
     }
 

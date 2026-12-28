@@ -46,4 +46,9 @@ public class MenuUIManager : MonoBehaviour
     {
         codePanel.SetActive(false);
     }
+
+    public void OnQuitClicked()
+    {
+        Application.Quit();
+    }
 }

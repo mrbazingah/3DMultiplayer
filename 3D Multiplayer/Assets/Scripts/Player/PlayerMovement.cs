@@ -150,7 +150,6 @@ public class PlayerMovement : NetworkBehaviour
 
         SetCanMove(true);
 
-        // Stores where the camera sits in the prefab so zoom and collision can move it along the same line
         camOffsetDirection = thirdPersonCam.transform.localPosition.normalized;
         desiredCamDistance = thirdPersonCam.transform.localPosition.magnitude;
         currentCamDistance = desiredCamDistance;
@@ -217,7 +216,6 @@ public class PlayerMovement : NetworkBehaviour
 
         if (!spectating)
         {
-            // Puts the pivot back on our own body
             camPivot.localPosition = defaultPivotLocalPos;
         }
 

@@ -92,7 +92,7 @@ public class ConnectionManager : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError("Failed to host game: " + e);
+            Debug.LogError("[ConnectionManagers] Failed to host game: " + e);
             Abort();
         }
     }
@@ -108,10 +108,14 @@ public class ConnectionManager : MonoBehaviour
 
         if (!NetworkManager.Singleton.StartHost())
         {
-            Debug.LogError("Failed to start host.");
+            Debug.LogError("[ConnectionManager] Failed to start host.");
             isHosting = false;
 
             Abort();
+        }
+        else
+        {
+            Debug.Log("[ConnectionManager] Host succeeded");
         }
     }
 
@@ -133,7 +137,7 @@ public class ConnectionManager : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError("Failed to join game: " + e);
+            Debug.LogError("[ConnectionManager] Failed to join game: " + e);
             Abort();
         }
     }
@@ -145,8 +149,12 @@ public class ConnectionManager : MonoBehaviour
 
         if (!NetworkManager.Singleton.StartClient())
         {
-            Debug.LogError("Failed to start client.");
+            Debug.LogError("[ConnectionManager] Failed to start client.");
             Abort();
+        }
+        else
+        {
+            Debug.Log("[ConnectionManager] Join succeeded");
         }
     }
 
@@ -187,7 +195,7 @@ public class ConnectionManager : MonoBehaviour
         }
         catch (Exception e)
         {
-            Debug.LogError("Failed to leave game: " + e);
+            Debug.LogError("[ConnectionManager] Failed to leave game: " + e);
         }
         finally
         {
@@ -195,6 +203,8 @@ public class ConnectionManager : MonoBehaviour
             Cursor.visible = true;
 
             isLeaving = false;
+
+            Debug.Log("[ConnectionManager] Leave succeeded");
         }
 
         StartCoroutine(LeaveGameRoutine(sceneName));
@@ -238,7 +248,7 @@ public class ConnectionManager : MonoBehaviour
 
             if (load == null)
             {
-                throw new Exception("Failed to load scene: " + sceneName);
+                throw new Exception("[ConnectionManager] Failed to load scene: " + sceneName);
             }
 
             while (!load.isDone)

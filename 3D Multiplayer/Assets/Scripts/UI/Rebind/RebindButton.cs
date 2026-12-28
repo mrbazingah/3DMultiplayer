@@ -70,7 +70,7 @@ public class RebindButton : MonoBehaviour
             }
         }
 
-        Debug.LogError("No keyboard/mouse binding found for " + action.name + " " + compositePart, this);
+        Debug.LogError("[RebindButton] No keyboard/mouse binding found for " + action.name + " " + compositePart, this);
         return -1;
     }
 
@@ -116,6 +116,8 @@ public class RebindButton : MonoBehaviour
         UpdateBindingText();
         waitingText.SetActive(false);
         rebindButton.gameObject.SetActive(true);
+
+        Debug.Log("[RebindButton] Input key rebinded");
     }
 
     void UpdateBindingText()

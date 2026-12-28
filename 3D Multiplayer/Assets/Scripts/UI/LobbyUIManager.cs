@@ -84,7 +84,7 @@ public class LobbyUIManager : NetworkBehaviour
     {
         if (!IsOwner || !IsServer) { return; }
 
-        Debug.Log("Game Started");
+        Debug.Log("[LobbyUIManager] Game Started");
 
         CloseCanvasRpc();
         GameManager.Instance.StartGame();
