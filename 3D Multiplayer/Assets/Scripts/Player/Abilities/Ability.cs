@@ -11,6 +11,8 @@ public class Ability : NetworkBehaviour
 
     protected bool abilityActive;
 
+    Coroutine endRoutine;
+
     protected PlayerData myData;
     protected PlayerModelManager myModelManager;
     protected PlayerMovement myMovement;
@@ -31,7 +33,7 @@ public class Ability : NetworkBehaviour
     {
         if (!IsOwner) { return; }
 
-        if (IsActive() || IsOnCooldown()) { return; }
+        if (IsDisabled() || IsActive() || IsOnCooldown()) { return; }
 
         ActivateServerRpc();
     }
@@ -39,28 +41,49 @@ public class Ability : NetworkBehaviour
     [Rpc(SendTo.Server)]
     void ActivateServerRpc()
     {
-        if (IsActive() || IsOnCooldown()) { return; }
+        if (IsDisabled() || IsActive() || IsOnCooldown()) { return; }
         if (myData.GetPlayerTeam().Value != requiredTeam) { return; }
         if (!CanActivate()) { return; }
 
-        activeUntil.Value = ServerTime + duration;
-        cooldownUntil.Value = ServerTime + duration + cooldown;
+        float currentDuration = GetDuration();
+        float currentCooldown = GetCooldown();
+
+        activeUntil.Value = ServerTime + currentDuration;
+        cooldownUntil.Value = ServerTime + currentDuration + currentCooldown;
 
         OnActivateServer();
         ActivateOwnerRpc();
 
-        if (duration > 0)
+        if (currentDuration > 0)
         {
-            StartCoroutine(EndAfterDuration());
+            endRoutine = StartCoroutine(EndAfterDuration(currentDuration));
         }
     }
 
-    IEnumerator EndAfterDuration()
+    IEnumerator EndAfterDuration(float activeTime)
     {
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(activeTime);
 
+        endRoutine = null;
         OnEndServer();
         EndOwnerRpc();
+    }
+
+    public void ResetForNewRound()
+    {
+        if (!IsServer) { return; }
+
+        if (endRoutine != null)
+        {
+            StopCoroutine(endRoutine);
+            endRoutine = null;
+
+            OnEndServer();
+            EndOwnerRpc();
+        }
+
+        activeUntil.Value = 0;
+        cooldownUntil.Value = 0;
     }
 
     [Rpc(SendTo.Owner)]
@@ -98,7 +121,9 @@ public class Ability : NetworkBehaviour
 
     public float GetCooldown()
     {
-        return cooldown;
+        if (GameSettings.Instance == null) { return cooldown; }
+
+        return GameSettings.Instance.GetValue(GetCooldownSettingId());
     }
 
     public float GetDurationRemaining()
@@ -108,7 +133,48 @@ public class Ability : NetworkBehaviour
 
     public float GetDuration()
     {
+        if (!HasDuration()) { return 0f; }
+        if (GameSettings.Instance == null) { return duration; }
+
+        return GameSettings.Instance.GetValue(GetDurationSettingId());
+    }
+
+    // An ability that normally lasts a while is turned off by setting its duration to 0
+    public bool IsDisabled()
+    {
+        return HasDuration() && GetDuration() <= 0f;
+    }
+
+    public bool HasDuration()
+    {
+        return duration > 0f;
+    }
+
+    public string GetAbilityName()
+    {
+        return abilityName;
+    }
+
+    // The values on the prefab, used as defaults by GameSettings
+    public float GetDefaultDuration()
+    {
         return duration;
+    }
+
+    public float GetDefaultCooldown()
+    {
+        return cooldown;
+    }
+
+    // Also used as save keys, so renaming an ability class loses its saved settings
+    public string GetDurationSettingId()
+    {
+        return GetType().Name + ".Duration";
+    }
+
+    public string GetCooldownSettingId()
+    {
+        return GetType().Name + ".Cooldown";
     }
 
     public bool GetAbilityActive()

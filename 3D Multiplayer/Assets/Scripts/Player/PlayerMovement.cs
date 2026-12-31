@@ -150,6 +150,12 @@ public class PlayerMovement : NetworkBehaviour
 
         SetCanMove(true);
 
+        // After unlocking input, because the win screen blocks it again
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RequestWinScreenServerRpc();
+        }
+
         camOffsetDirection = thirdPersonCam.transform.localPosition.normalized;
         desiredCamDistance = thirdPersonCam.transform.localPosition.magnitude;
         currentCamDistance = desiredCamDistance;

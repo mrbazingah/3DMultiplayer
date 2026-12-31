@@ -9,6 +9,7 @@ public class InvisAbility : Ability
     [SerializeField] Material depthMask;
 
     readonly Dictionary<Renderer, Material[]> savedMats = new Dictionary<Renderer, Material[]>();
+    readonly List<Renderer> hiddenRenderers = new List<Renderer>();
 
     protected override void OnActivateServer()
     {
@@ -37,33 +38,48 @@ public class InvisAbility : Ability
     {
         abilityActive = isActive;
 
+        if (!abilityActive)
+        {
+            RestoreRenderers();
+            return;
+        }
+
+        bool seesOutline = IsOwner || myModelManager.IsOnLocalPlayersTeam();
         GameObject model = myModelManager.GetCurrentModel();
         foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
         {
-            bool seesOutline = IsOwner || myModelManager.IsOnLocalPlayersTeam();
             if (!seesOutline)
             {
-                r.enabled = !abilityActive;
+                if (!r.enabled) { continue; }
+                hiddenRenderers.Add(r);
+                r.enabled = false;
                 continue;
             }
 
-            if (abilityActive)
-            {
-                if (savedMats.ContainsKey(r)) { continue; }
-                savedMats[r] = r.sharedMaterials;
-                r.sharedMaterials = new Material[] { depthMask, outlineMat };
-                r.shadowCastingMode = ShadowCastingMode.Off;
-            }
-            else if (savedMats.TryGetValue(r, out Material[] original))
-            {
-                r.sharedMaterials = original;
-                r.shadowCastingMode = ShadowCastingMode.On;
-            }
+            if (savedMats.ContainsKey(r)) { continue; }
+            savedMats[r] = r.sharedMaterials;
+            r.sharedMaterials = new Material[] { depthMask, outlineMat };
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+    }
+
+    // Restores everything that was changed, because the model or team can be different when the ability ends
+    void RestoreRenderers()
+    {
+        foreach (Renderer r in hiddenRenderers)
+        {
+            if (r != null) { r.enabled = true; }
         }
 
-        if (!abilityActive)
+        foreach (KeyValuePair<Renderer, Material[]> saved in savedMats)
         {
-            savedMats.Clear();
+            if (saved.Key == null) { continue; }
+
+            saved.Key.sharedMaterials = saved.Value;
+            saved.Key.shadowCastingMode = ShadowCastingMode.On;
         }
+
+        hiddenRenderers.Clear();
+        savedMats.Clear();
     }
 }

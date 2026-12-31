@@ -12,11 +12,13 @@ public class PlayerInteract : NetworkBehaviour
 
     PlayerModelManager myModelManager;
     PlayerData myData;
+    PlayerMovement myMovement;
 
     void Awake()
     {
         myModelManager = GetComponent<PlayerModelManager>();
         myData = GetComponent<PlayerData>();
+        myMovement = GetComponent<PlayerMovement>();
     }
 
     void Update()
@@ -58,7 +60,7 @@ public class PlayerInteract : NetworkBehaviour
 
     public void OnInteract(InputValue value)
     {
-        if (!IsOwner) { return; }
+        if (!IsOwner || TeamSelectManager.Instance.GetIsOpen()) { return; }
 
         GameObject detectedObject = GetDetectedObject();
         if (detectedObject != null && detectedObject.TryGetComponent(out Door door))
@@ -71,6 +73,12 @@ public class PlayerInteract : NetworkBehaviour
         }
         else if (detectedObject != null && detectedObject.TryGetComponent(out LobbyUIManager lobbyUi))
         {
+            // The interact key can also be a hex digit
+            if (lobbyUi.GetIsTyping()) { return; }
+
+            // Closing the panel would unlock input behind the pause menu or win screen
+            if (myMovement.IsInputBlocked() && !lobbyUi.GetIsOpen()) { return; }
+
             lobbyUi.OpenCloseCanvas(gameObject);
         }
     }

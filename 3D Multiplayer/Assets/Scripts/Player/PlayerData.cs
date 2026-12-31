@@ -12,6 +12,8 @@ public class PlayerData : NetworkBehaviour
     
     NetworkVariable<bool> isSpectating = new NetworkVariable<bool>();
     NetworkVariable<FixedString64Bytes> username = new NetworkVariable<FixedString64Bytes>();
+    // Picked on the team selection screen, becomes the real team when the round starts
+    NetworkVariable<GameManager.Team> teamChoice = new NetworkVariable<GameManager.Team>();
 
     const int maxUsernameLength = 10;
 
@@ -93,12 +95,38 @@ public class PlayerData : NetworkBehaviour
         playerTeam.Value = newTeam;
     }
 
-    public void SetPlayerColor(Color newColor)
+    public void RequestPlayerColor(Color32 newColor)
+    {
+        if (!IsSpawned || !IsOwner) { return; }
+        SetPlayerColorServerRpc(newColor);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void SetPlayerColorServerRpc(Color32 newColor)
+    {
+        newColor.a = 255;
+        playerColor.Value = newColor;
+    }
+
+    public void RequestTeamChoice(GameManager.Team newChoice)
+    {
+        if (!IsSpawned || !IsOwner) { return; }
+        SetTeamChoiceServerRpc(newChoice);
+    }
+
+    [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+    void SetTeamChoiceServerRpc(GameManager.Team newChoice)
+    {
+        if (!TeamSelectManager.Instance.GetIsOpen()) { return; }
+        if (newChoice != GameManager.Team.None && newChoice != GameManager.Team.Hunters && newChoice != GameManager.Team.Props) { return; }
+
+        teamChoice.Value = newChoice;
+    }
+
+    public void ResetTeamChoice()
     {
         if (!IsServer) { return; }
-        playerColor.Value = newColor;
-
-        Debug.Log($"Player {OwnerClientId} color changed to {newColor}");
+        teamChoice.Value = GameManager.Team.None;
     }
 
     void OnTeamChanged(GameManager.Team previous, GameManager.Team current)
@@ -144,6 +172,16 @@ public class PlayerData : NetworkBehaviour
     public NetworkVariable<Color> GetPlayerColor()
     {
         return playerColor;
+    }
+
+    public NetworkVariable<GameManager.Team> GetTeamChoice()
+    {
+        return teamChoice;
+    }
+
+    public NetworkVariable<FixedString64Bytes> GetUsername()
+    {
+        return username;
     }
 
     public override void OnNetworkDespawn()

@@ -162,15 +162,44 @@ public class PlayerUIManager : NetworkBehaviour
     }
 
     [Rpc(SendTo.Owner)]
+    public void ClosePanelsRpc()
+    {
+        ClosePanels();
+    }
+
+    public void ClosePanels()
+    {
+        if (lobbyUIManager != null && lobbyUIManager.GetIsOpen())
+        {
+            lobbyUIManager.OpenCloseCanvas(gameObject);
+        }
+
+        if (!pauseMenuActive) { return; }
+
+        // So the next pause opens on the main panel, not on options or controls
+        foreach (GameObject menu in menus)
+        {
+            if (menu != null) { menu.SetActive(menu == pausePanel); }
+        }
+
+        OpenClosePauseMenu();
+    }
+
+    [Rpc(SendTo.Owner)]
     public void SetCanMoveRpc(bool canMove)
     {
-        myMovement.SetCanMove(canMove && !pauseMenuActive);
+        myMovement.SetCanMove(canMove && !pauseMenuActive && !TeamSelectManager.Instance.GetIsOpen());
     }
 
     [Rpc(SendTo.Owner)]
     public void SetCrossairVisibleRpc(bool isVisible)
     {
-        crossair.SetActive(isVisible && !pauseMenuActive);
+        crossair.SetActive(isVisible && !pauseMenuActive && !TeamSelectManager.Instance.GetIsOpen());
+    }
+
+    public bool GetPauseMenuActive()
+    {
+        return pauseMenuActive;
     }
 
     public void OnResumeButtonClicked()

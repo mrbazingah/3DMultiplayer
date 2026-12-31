@@ -43,13 +43,18 @@ public class AbilityHotbarItem : MonoBehaviour
         if (abilities == null) { return; }
 
         Ability ability = abilities[abilityIndex];
-        if (ability.IsActive() && ability.GetDuration() > 0f)
+        if (ability.IsDisabled())
+        {
+            timer.fillAmount = 1f;
+        }
+        else if (ability.IsActive() && ability.GetDuration() > 0f)
         {
             timer.fillAmount = 1f - ability.GetDurationRemaining() / ability.GetDuration();
         }
         else
         {
-            timer.fillAmount = ability.GetCooldownRemaining() / ability.GetCooldown();
+            float cooldown = ability.GetCooldown();
+            timer.fillAmount = cooldown > 0f ? ability.GetCooldownRemaining() / cooldown : 0f;
         }
     }
 

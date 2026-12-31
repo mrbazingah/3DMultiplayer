@@ -150,6 +150,7 @@ GameObject:
   - component: {fileID: 4934148290620396218}
   - component: {fileID: 726914133611281733}
   - component: {fileID: 1477382102278075737}
+  - component: {fileID: 4955037919899456018}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -217,8 +218,6 @@ MonoBehaviour:
   lobbySpawnTransform: {fileID: 0}
   maxPlayerCount: 4
   hunterValue: 2
-  hideTime: 30
-  searchTime: 300
   props: []
   hunters: []
   timerText: {fileID: 1803599102451331905}
@@ -236,6 +235,89 @@ MonoBehaviour:
   - {r: 0, g: 0.044985, b: 0.9622642, a: 1}
   - {r: 0.589921, g: 0, b: 1, a: 1}
   - {r: 1, g: 0, b: 0.55897856, a: 1}
+--- !u!114 &4955037919899456018
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2533637792143967358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 389407b626250ab49a3ff8f0a82cd8b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameSettings
+  ShowTopMostFoldoutHeaderGroup: 1
+  definitions:
+  - <Id>k__BackingField: GameMode
+    <Section>k__BackingField: Game mode
+    <Label>k__BackingField: Mode
+    <Type>k__BackingField: 1
+    <DefaultValue>k__BackingField: 0
+    <Min>k__BackingField: 0
+    <Max>k__BackingField: 0
+    <Step>k__BackingField: 0
+    <AllowDecimals>k__BackingField: 0
+    <MaxIsSearchTime>k__BackingField: 0
+    <Unit>k__BackingField: 
+    <Options>k__BackingField:
+    - <Label>k__BackingField: Elimination
+      <IsAvailable>k__BackingField: 1
+    - <Label>k__BackingField: Infection
+      <IsAvailable>k__BackingField: 0
+  - <Id>k__BackingField: TeamSelection
+    <Section>k__BackingField: Game mode
+    <Label>k__BackingField: Teams
+    <Type>k__BackingField: 1
+    <DefaultValue>k__BackingField: 0
+    <Min>k__BackingField: 0
+    <Max>k__BackingField: 0
+    <Step>k__BackingField: 0
+    <AllowDecimals>k__BackingField: 0
+    <MaxIsSearchTime>k__BackingField: 0
+    <Unit>k__BackingField: 
+    <Options>k__BackingField:
+    - <Label>k__BackingField: Random
+      <IsAvailable>k__BackingField: 1
+    - <Label>k__BackingField: Players choose
+      <IsAvailable>k__BackingField: 1
+  - <Id>k__BackingField: HideTime
+    <Section>k__BackingField: Round
+    <Label>k__BackingField: Hide time
+    <Type>k__BackingField: 0
+    <DefaultValue>k__BackingField: 30
+    <Min>k__BackingField: 5
+    <Max>k__BackingField: 300
+    <Step>k__BackingField: 5
+    <AllowDecimals>k__BackingField: 0
+    <MaxIsSearchTime>k__BackingField: 0
+    <Unit>k__BackingField: sec
+    <Options>k__BackingField: []
+  - <Id>k__BackingField: SearchTime
+    <Section>k__BackingField: Round
+    <Label>k__BackingField: Search time
+    <Type>k__BackingField: 0
+    <DefaultValue>k__BackingField: 300
+    <Min>k__BackingField: 30
+    <Max>k__BackingField: 1800
+    <Step>k__BackingField: 30
+    <AllowDecimals>k__BackingField: 0
+    <MaxIsSearchTime>k__BackingField: 0
+    <Unit>k__BackingField: sec
+    <Options>k__BackingField: []
+  - <Id>k__BackingField: MaxDecoys
+    <Section>k__BackingField: Round
+    <Label>k__BackingField: Prop decoys at once
+    <Type>k__BackingField: 0
+    <DefaultValue>k__BackingField: 2
+    <Min>k__BackingField: 0
+    <Max>k__BackingField: 10
+    <Step>k__BackingField: 1
+    <AllowDecimals>k__BackingField: 0
+    <MaxIsSearchTime>k__BackingField: 0
+    <Unit>k__BackingField: 
+    <Options>k__BackingField: []
+  playerPrefab: {fileID: 4758921692806444336, guid: bc74c6b8e9a4cce48a8ab063ad017955, type: 3}
 --- !u!1 &3809994238605033103
 GameObject:
   m_ObjectHideFlags: 0

@@ -11,10 +11,12 @@ public class AbilityManager : NetworkBehaviour
     [SerializeField] InputIndicator tauntInd;
 
     PlayerData myData;
+    PlayerMovement myMovement;
 
     void Awake()
     {
         myData = GetComponent<PlayerData>();
+        myMovement = GetComponent<PlayerMovement>();
     }
 
     void Update()
@@ -31,7 +33,7 @@ public class AbilityManager : NetworkBehaviour
 
     void UseAbility(InputValue value, int index)
     {
-        if (!IsOwner || !value.isPressed) { return; }
+        if (!IsOwner || !value.isPressed || myMovement.IsInputBlocked()) { return; }
         if (myData.GetPlayerTeam().Value == GameManager.Team.None) { return; }
 
         Ability[] abilities = myData.GetPlayerTeam().Value == GameManager.Team.Hunters ? hunterAbilities : propAbilities;
@@ -58,5 +60,30 @@ public class AbilityManager : NetworkBehaviour
         if (myData.GetPlayerTeam().Value == GameManager.Team.None) { return null; }
 
         return myData.GetPlayerTeam().Value == GameManager.Team.Hunters ? hunterAbilities : propAbilities;
+    }
+
+    public Ability[] GetHunterAbilities()
+    {
+        return hunterAbilities;
+    }
+
+    public Ability[] GetPropAbilities()
+    {
+        return propAbilities;
+    }
+
+    public void ResetAbilities()
+    {
+        if (!IsServer) { return; }
+
+        foreach (Ability ability in hunterAbilities)
+        {
+            if (ability != null) { ability.ResetForNewRound(); }
+        }
+
+        foreach (Ability ability in propAbilities)
+        {
+            if (ability != null) { ability.ResetForNewRound(); }
+        }
     }
 }

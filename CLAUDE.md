@@ -13,7 +13,7 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 
 | Folder | What's in it |
 |---|---|
-| `Scripts/Managers/` | `GameManager` (rounds, teams, win condition), `AudioManager` |
+| `Scripts/Managers/` | `GameManager` (rounds, teams, win condition), `GameSettings` (host's synced and saved game settings), `TeamSelectManager` (team selection screen), `AudioManager` |
 | `Scripts/Network/` | `ConnectionManager`, `RelayManager` |
 | `Scripts/Player/` | Player components: movement, shooting, health, data, model swapping, spectator camera |
 | `Scripts/Player/Abilities/` | `Ability` base class and every ability (`DecoyAbility`, `InvisAbility`, `GrenadeAbility`, ...) |
@@ -25,6 +25,7 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 | `Scripts/Z_Unused/` | Old code kept for reference. Not used; don't build on it. |
 | `Assets/Graphics/`, `Particles/` | Third-party Asset Store packs. Don't edit their scripts; copy or wrap instead. |
 | `Prefabs/Player/Player.prefab` | The networked player. Holds almost every player component and the player UI. |
+| `Prefabs/UI/` | Local UI prefabs: game setting rows and team selection player chips |
 | `DefaultNetworkPrefabs.asset` | The Network Prefabs list the NetworkManager uses |
 | `Input System/InputSystem_Actions.inputactions` | All input actions |
 
@@ -61,6 +62,16 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 - The War FX package (`Assets/Graphics/JMO Assets/WarFX`) is stored in Unity's binary format, so its diffs can't be read.
 - `GameObject.SetActive(false)` in `Awake` stops children's `Start` from running until they're shown. Don't set references a hidden object needs in its own `Start`.
 - If Multiplayer Play Mode clones break, delete `3D Multiplayer/Library/VP` and reopen the project.
+
+## Agent workflow
+
+Always divide work that changes the project between subagents, all running **Opus 5.6**:
+
+1. **Planner** (one agent): investigates and writes the plan. Changes nothing.
+2. **Builder** (one agent): makes the changes from the plan and verifies them. Also applies the review fixes.
+3. **Reviewer** (one agent): checks the code and networking, and tests the UI, scene and runtime in the Unity editor. Does not edit project files.
+
+The main session coordinates them, takes open gameplay decisions to the owner, and reports the results. Only one agent drives the Unity editor at a time.
 
 ## Working with the owner
 

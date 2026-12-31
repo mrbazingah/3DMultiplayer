@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class DecoyAbility : Ability
 {
-    [SerializeField] int maxDecoys;
     [SerializeField] NetworkVariable<int> decoyCount = new NetworkVariable<int>();
     [SerializeField] List<NetworkObject> spawnedDecoys;
     [SerializeField] TagReference decoyTag;
@@ -28,7 +27,12 @@ public class DecoyAbility : Ability
     
     protected override bool CanActivate()
     {
-        return myModelManager.GetCurrentPropType() != Prop.PropType.None && decoyCount.Value < maxDecoys;
+        return myModelManager.GetCurrentPropType() != Prop.PropType.None && decoyCount.Value < GetMaxDecoys();
+    }
+
+    int GetMaxDecoys()
+    {
+        return Mathf.RoundToInt(GameSettings.Instance.GetValue(GameSettings.MaxDecoysId));
     }
 
     void OnDecoyCountChanged(int previousCount, int newCount)
@@ -48,7 +52,7 @@ public class DecoyAbility : Ability
     void SpawnDecoyServerRpc(Vector3 pos, Quaternion rot)
     {
         if (myData.GetPlayerTeam().Value != GameManager.Team.Props) { return; }
-        if (decoyCount.Value >= maxDecoys) { return; }
+        if (decoyCount.Value >= GetMaxDecoys()) { return; }
 
         Prop.PropType propType = myModelManager.GetCurrentPropType();
         if (propType == Prop.PropType.None) { return; }

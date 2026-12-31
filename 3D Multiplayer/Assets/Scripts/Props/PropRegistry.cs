@@ -22,7 +22,7 @@ public class PropRegistry : MonoBehaviour
         {
             if (!propDict.TryAdd(entry.type, entry))
             {
-                Debug.LogError("Duplicate prop ID in registry: " + entry.type, this);
+                Debug.LogError("[PropRegistry] Duplicate prop ID in registry: " + entry.type, this);
             }
         }
     }
@@ -34,7 +34,7 @@ public class PropRegistry : MonoBehaviour
             return entry.prefab;
         }
 
-        Debug.LogError("Prop type not found in registry: " + type, this);
+        Debug.LogError("[PropRegistry] Prop type not found in registry: " + type, this);
         return null;
     }
 
@@ -45,7 +45,7 @@ public class PropRegistry : MonoBehaviour
             return entry.maxHealth;
         }
 
-        Debug.LogError("Prop type not found in registry: " + type, this);
+        Debug.LogError("[PropRegistry] Prop type not found in registry: " + type, this);
         return 0;
     }
 
@@ -56,7 +56,7 @@ public class PropRegistry : MonoBehaviour
             return entry.yOffset;
         }
 
-        Debug.LogError("Prop type not found in registry: " + type, this);
+        Debug.LogError("[PropRegistry] Prop type not found in registry: " + type, this);
         return 0;
     }
 }

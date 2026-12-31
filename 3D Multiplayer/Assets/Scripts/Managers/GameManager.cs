@@ -14,8 +14,6 @@ public class GameManager : NetworkBehaviour
     [SerializeField] Transform lobbySpawnTransform;
     [SerializeField] int maxPlayerCount;
     [SerializeField] int hunterValue;
-    [SerializeField] float hideTime;
-    [SerializeField] float searchTime;
     [SerializeField] List<PlayerData> props = new List<PlayerData>();
     [SerializeField] List<PlayerData> hunters = new List<PlayerData>();
     [Header("UI")]
@@ -35,8 +33,10 @@ public class GameManager : NetworkBehaviour
     bool startHideTime;
     bool startSearchTime;
     bool gameStarted;
-    int restartCount;
     bool roundOver;
+    bool huntersWon;
+
+    readonly HashSet<PlayerMovement> restartVotes = new HashSet<PlayerMovement>();
 
     void Awake()
     {
@@ -55,7 +55,7 @@ public class GameManager : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
-        ResetRoundUiRpc();
+        ResetRoundUi();
     }
 
     void Update()
@@ -94,6 +94,7 @@ public class GameManager : NetworkBehaviour
     public void UnregisterPlayer(PlayerMovement player)
     {
         playerList.Remove(player);
+        restartVotes.Remove(player);
 
         PlayerData pd = player.GetComponent<PlayerData>();
         props.Remove(pd);
@@ -102,11 +103,13 @@ public class GameManager : NetworkBehaviour
         if (NetworkManager.Singleton == null || NetworkManager.Singleton.ShutdownInProgress) { return; }
 
         CheckForWinner();
+        CheckRestartVotes();
     }
 
     public void StartGame()
     {
         if (!IsServer /*|| playerList.Count < 2*/) { return; }
+        if (gameStarted) { return; }
 
         gameStarted = true;
 
@@ -129,28 +132,43 @@ public class GameManager : NetworkBehaviour
 
         // Divide hunter count
         int hunterCount = Mathf.Max(1, playerList.Count / hunterValue);
-        for (int i = 0; i < playerList.Count; i++)
+        bool playersChooseTeam = GameSettings.Instance.GetPlayersChooseTeam();
+        List<PlayerData> undecided = new List<PlayerData>();
+
+        foreach (PlayerMovement player in playerList)
         {
-            PlayerData pd = playerList[i].GetComponent<PlayerData>();
+            PlayerData pd = player.GetComponent<PlayerData>();
 
             Team team = pd.GetPlayerTeam().Value;
-            if (team == Team.None)
+            if (team == Team.None && playersChooseTeam)
             {
-                team = i < hunterCount ? Team.Hunters : Team.Props;
-                pd.SetPlayerTeam(team);
+                team = pd.GetTeamChoice().Value;
             }
 
             if (team == Team.Hunters)
             {
                 hunters.Add(pd);
             }
-            else
+            else if (team == Team.Props)
             {
                 props.Add(pd);
             }
+            else
+            {
+                undecided.Add(pd);
+            }
         }
 
-        currentHideTimeFloat = hideTime;
+        foreach (PlayerData pd in undecided)
+        {
+            List<PlayerData> team = hunters.Count < hunterCount ? hunters : props;
+            team.Add(pd);
+        }
+
+        hunters.ForEach(pd => pd.SetPlayerTeam(Team.Hunters));
+        props.ForEach(pd => pd.SetPlayerTeam(Team.Props));
+
+        currentHideTimeFloat = GameSettings.Instance.GetValue(GameSettings.HideTimeId);
         currentHideTimeInt = -1;
         startHideTime = true;
 
@@ -178,7 +196,7 @@ public class GameManager : NetworkBehaviour
             TeleportPlayers(hunters.ConvertAll(pd => pd.GetComponent<PlayerMovement>()), mapSpawnTransform.position);
             startHideTime = false;
 
-            currentSearchTimeFloat = searchTime;
+            currentSearchTimeFloat = GameSettings.Instance.GetValue(GameSettings.SearchTimeId);
             currentSearchTimeInt = -1;
             startSearchTime = true;
         }
@@ -236,20 +254,33 @@ public class GameManager : NetworkBehaviour
         if (roundOver) { return; }
 
         roundOver = true;
+        huntersWon = huntersWin;
         startHideTime = false;
         startSearchTime = false;
 
         ShowWinScreenRpc(huntersWin);
     }
 
-    [Rpc(SendTo.Everyone)]
-    void ShowWinScreenRpc(bool huntersWin)
+    // A player who joins on the win screen missed ShowWinScreenRpc
+    [Rpc(SendTo.Server)]
+    public void RequestWinScreenServerRpc(RpcParams rpcParams = default)
+    {
+        if (!roundOver) { return; }
+
+        ShowWinScreenRpc(huntersWon, RpcTarget.Single(rpcParams.Receive.SenderClientId, RpcTargetUse.Temp));
+        CheckRestartVotes();
+    }
+
+    [Rpc(SendTo.Everyone, AllowTargetOverride = true)]
+    void ShowWinScreenRpc(bool huntersWin, RpcParams rpcParams = default)
     {
         NetworkObject localPlayer = NetworkManager.SpawnManager.GetLocalPlayerObject();
         if (localPlayer != null)
         {
-            localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
             PlayerUIManager uiManager = localPlayer.GetComponent<PlayerUIManager>();
+            // Before blocking input, because closing a panel unlocks it
+            uiManager.ClosePanels();
+            localPlayer.GetComponent<PlayerMovement>().SetCanMove(false);
             uiManager.SetCanPause(false);
             uiManager.SetCrossairVisibleRpc(false);
         }
@@ -265,42 +296,72 @@ public class GameManager : NetworkBehaviour
     }
 
     [Rpc(SendTo.Server)]
-    void RestartGameServerRpc()
+    void RestartGameServerRpc(RpcParams rpcParams = default)
     {
-        restartCount++;
-        UpdateRestartCountRpc(restartCount);
+        ulong senderId = rpcParams.Receive.SenderClientId;
+        PlayerMovement voter = playerList.Find(player => player != null && player.OwnerClientId == senderId);
+        if (!roundOver || voter == null) { return; }
 
-        if (restartCount >= playerList.Count)
+        restartVotes.Add(voter);
+        CheckRestartVotes();
+    }
+
+    void CheckRestartVotes()
+    {
+        if (!roundOver) { return; }
+
+        UpdateRestartCountRpc(restartVotes.Count, playerList.Count);
+
+        if (restartVotes.Count > 0 && restartVotes.Count >= playerList.Count)
         {
-            restartCount = 0;
-            gameStarted = false;
+            RestartRound();
+        }
+    }
 
-            TeleportPlayers(playerList, lobbySpawnTransform.position);
-            ResetRoundUiRpc();
+    void RestartRound()
+    {
+        restartVotes.Clear();
+        roundOver = false;
+        gameStarted = false;
 
-            foreach (PlayerMovement player in playerList)
-            {
-                if (player == null) { continue; }
+        // Before any team is cleared, because ending an ability can depend on the teams
+        foreach (PlayerMovement player in playerList)
+        {
+            if (player == null) { continue; }
 
-                PlayerData pd = player.GetComponent<PlayerData>();
-                pd.SetSpectating(false);
-                pd.SetPlayerTeam(Team.None);
-                player.GetComponent<DecoyAbility>().DespawnAllDecoys();
-                player.GetComponent<PlayerModelManager>().ResetForNewRound();
-                player.GetComponent<PlayerHealth>().ResetHealth();
-                player.GetComponent<PlayerShooting>().ResetAmmo();
-            }
+            player.GetComponent<AbilityManager>().ResetAbilities();
+        }
+
+        TeleportPlayers(playerList, lobbySpawnTransform.position);
+        ResetRoundUiRpc();
+
+        foreach (PlayerMovement player in playerList)
+        {
+            if (player == null) { continue; }
+
+            PlayerData pd = player.GetComponent<PlayerData>();
+            pd.SetSpectating(false);
+            pd.SetPlayerTeam(Team.None);
+            player.GetComponent<DecoyAbility>().DespawnAllDecoys();
+            player.GetComponent<PlayerModelManager>().ResetForNewRound();
+            player.GetComponent<PlayerHealth>().ResetHealth();
+            player.GetComponent<PlayerShooting>().ResetAmmo();
         }
     }
 
     [Rpc(SendTo.Everyone)]
-    void UpdateRestartCountRpc(int count)
+    void UpdateRestartCountRpc(int count, int playerCount)
     {
-        restartCountText.text = $"{count}/{playerList.Count}";
+        restartCountText.text = $"{count}/{playerCount}";
     }
 
     [Rpc(SendTo.Everyone)]
     void ResetRoundUiRpc()
+    {
+        ResetRoundUi();
+    }
+
+    void ResetRoundUi()
     {
         winScreen.SetActive(false);
         timerText.gameObject.SetActive(false);
@@ -329,6 +390,7 @@ public class GameManager : NetworkBehaviour
 
             player.TeleportOwnerRpc(pos, Quaternion.identity);
             PlayerUIManager uiManager = player.GetComponent<PlayerUIManager>();
+            uiManager.ClosePanelsRpc();
             uiManager.SetCanMoveRpc(true);
             uiManager.SetCrossairVisibleRpc(true);
         }
