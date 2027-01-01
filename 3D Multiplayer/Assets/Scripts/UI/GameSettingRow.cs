@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,9 +8,10 @@ public class GameSettingRow : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI labelText;
     [Header("Number")]
-    [SerializeField] TMP_InputField inputField;
-    [SerializeField] Button minusButton;
-    [SerializeField] Button plusButton;
+    [SerializeField] Button resetButton;
+    [SerializeField] TextMeshProUGUI valueText;
+    [SerializeField] HoldButton minusButton;
+    [SerializeField] HoldButton plusButton;
     [Header("Choice")]
     [SerializeField] Button optionTemplate;
     [SerializeField] Color selectedColor;
@@ -43,18 +43,9 @@ public class GameSettingRow : MonoBehaviour
 
     void SetupNumber()
     {
-        if (definition.IsTime)
-        {
-            inputField.contentType = TMP_InputField.ContentType.Standard;
-        }
-        else
-        {
-            inputField.contentType = definition.AllowDecimals ? TMP_InputField.ContentType.DecimalNumber : TMP_InputField.ContentType.IntegerNumber;
-        }
-
-        inputField.onEndEdit.AddListener(OnNumberEntered);
-        minusButton.onClick.AddListener(() => ChangeNumber(-definition.Step));
-        plusButton.onClick.AddListener(() => ChangeNumber(definition.Step));
+        resetButton.onClick.AddListener(() => GameSettings.Instance.ResetValue(definition.Id));
+        minusButton.OnStep += () => ChangeNumber(-1);
+        plusButton.OnStep += () => ChangeNumber(1);
     }
 
     void AddDescription(GameObject hoverObject, string description, SettingTooltip tooltip)
@@ -80,46 +71,17 @@ public class GameSettingRow : MonoBehaviour
         }
     }
 
-    void ChangeNumber(float change)
+    void ChangeNumber(int direction)
     {
-        GameSettings.Instance.SetValue(definition.Id, GameSettings.Instance.GetValue(definition.Id) + change);
+        GameSettings.Instance.SetValue(definition.Id, GetNextStep(GameSettings.Instance.GetValue(definition.Id), direction));
         Refresh();
     }
 
-    void OnNumberEntered(string text)
+    // Always lands on a multiple of the step, also when the minimum is not one
+    float GetNextStep(float value, int direction)
     {
-        if (!inputField.gameObject.activeInHierarchy) { return; }
-
-        if (TryReadValue(text, out float value))
-        {
-            GameSettings.Instance.SetValue(definition.Id, value);
-        }
-
-        Refresh();
-    }
-
-    bool TryReadValue(string text, out float value)
-    {
-        if (!definition.IsTime)
-        {
-            return float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
-        }
-
-        value = 0f;
-        MatchCollection numbers = Regex.Matches(text, "[0-9]+");
-        if (numbers.Count == 0 || numbers.Count > 2) { return false; }
-
-        // A single number is seconds, unless it is written as minutes
-        float first = float.Parse(numbers[0].Value, CultureInfo.InvariantCulture);
-        bool hasMinutes = numbers.Count == 2 || text.ToLowerInvariant().Contains("m");
-        value = hasMinutes ? first * 60f : first;
-
-        if (numbers.Count == 2)
-        {
-            value += float.Parse(numbers[1].Value, CultureInfo.InvariantCulture);
-        }
-
-        return true;
+        float steps = value / definition.Step;
+        return (direction > 0 ? Mathf.Floor(steps) + 1f : Mathf.Ceil(steps) - 1f) * definition.Step;
     }
 
     string GetValueText(float value)
@@ -127,7 +89,7 @@ public class GameSettingRow : MonoBehaviour
         if (!definition.IsTime) { return value.ToString("0.##", CultureInfo.InvariantCulture); }
 
         int seconds = Mathf.RoundToInt(value);
-        return $"{seconds / 60} min {seconds % 60} sec";
+        return seconds < 60 ? $"{seconds}s" : $"{seconds / 60}m {seconds % 60}s";
     }
 
     public void Refresh()
@@ -141,14 +103,11 @@ public class GameSettingRow : MonoBehaviour
             return;
         }
 
-        inputField.interactable = canEdit;
+        resetButton.gameObject.SetActive(canEdit);
         minusButton.gameObject.SetActive(canEdit);
         plusButton.gameObject.SetActive(canEdit);
 
-        if (!inputField.isFocused)
-        {
-            inputField.SetTextWithoutNotify(GetValueText(value));
-        }
+        valueText.text = GetValueText(value);
     }
 
     void RefreshOptions(int selectedOption, bool canEdit)

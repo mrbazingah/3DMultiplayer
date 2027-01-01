@@ -157,6 +157,24 @@ public class GameSettings : NetworkBehaviour
         PlayerPrefs.Save();
     }
 
+    public void ResetValue(string id)
+    {
+        if (!CanEdit() || !indexById.TryGetValue(id, out int index)) { return; }
+
+        values[index] = allDefinitions[index].DefaultValue;
+
+        PlayerPrefs.DeleteKey(saveKeyPrefix + id);
+        PlayerPrefs.Save();
+    }
+
+    public void ResetAllValues()
+    {
+        foreach (GameSettingDefinition definition in allDefinitions)
+        {
+            ResetValue(definition.Id);
+        }
+    }
+
     float LoadSavedValue(GameSettingDefinition definition)
     {
         string saveKey = saveKeyPrefix + definition.Id;

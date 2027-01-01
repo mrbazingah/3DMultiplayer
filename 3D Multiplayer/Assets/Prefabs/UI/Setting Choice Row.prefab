@@ -551,10 +551,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSettingRow
   labelText: {fileID: 2791570135906788102}
-  inputField: {fileID: 0}
+  resetButton: {fileID: 0}
+  valueText: {fileID: 0}
   minusButton: {fileID: 0}
   plusButton: {fileID: 0}
-  unitText: {fileID: 0}
   optionTemplate: {fileID: 7140492218633815949}
   selectedColor: {r: 1, g: 1, b: 1, a: 1}
   selectedTextColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}

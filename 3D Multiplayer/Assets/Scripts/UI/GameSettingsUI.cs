@@ -10,6 +10,7 @@ public class GameSettingsUI : MonoBehaviour
     [SerializeField] GameSettingRow numberRowPrefab;
     [SerializeField] GameSettingRow choiceRowPrefab;
     [SerializeField] TextMeshProUGUI statusText;
+    [SerializeField] Button resetAllButton;
     [SerializeField] ScrollRect scrollRect;
     [SerializeField] SettingTooltip tooltip;
 
@@ -18,6 +19,7 @@ public class GameSettingsUI : MonoBehaviour
     void Start()
     {
         scrollRect.onValueChanged.AddListener(_ => tooltip.Hide());
+        resetAllButton.onClick.AddListener(() => GameSettings.Instance.ResetAllValues());
     }
 
     void OnEnable()
@@ -68,6 +70,7 @@ public class GameSettingsUI : MonoBehaviour
         }
 
         statusText.text = GetStatus();
+        resetAllButton.gameObject.SetActive(GameSettings.Instance.CanEdit());
     }
 
     string GetStatus()

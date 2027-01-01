@@ -186,14 +186,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 1829411508
+  GlobalObjectIdHash: 3123533292
   InScenePlacedSourceGlobalObjectIdHash: 3123533292
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
   Ownership: 1
   AlwaysReplicateAsRoot: 0
   SynchronizeTransform: 1
-  m_InScenePlaced: 1
+  m_InScenePlaced: 0
   ActiveSceneSynchronization: 0
   SceneMigrationSynchronization: 0
   SpawnWithObservers: 1
@@ -299,7 +299,7 @@ MonoBehaviour:
     <DefaultValue>k__BackingField: 30
     <Min>k__BackingField: 5
     <Max>k__BackingField: 300
-    <Step>k__BackingField: 5
+    <Step>k__BackingField: 10
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
     <IsTime>k__BackingField: 1
@@ -313,7 +313,7 @@ MonoBehaviour:
     <DefaultValue>k__BackingField: 300
     <Min>k__BackingField: 30
     <Max>k__BackingField: 1800
-    <Step>k__BackingField: 30
+    <Step>k__BackingField: 10
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
     <IsTime>k__BackingField: 1
