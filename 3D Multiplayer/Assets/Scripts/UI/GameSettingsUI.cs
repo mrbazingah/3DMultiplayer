@@ -11,12 +11,17 @@ public class GameSettingsUI : MonoBehaviour
     [SerializeField] GameSettingRow choiceRowPrefab;
     [SerializeField] TextMeshProUGUI statusText;
     [SerializeField] ScrollRect scrollRect;
+    [SerializeField] SettingTooltip tooltip;
 
     readonly List<GameSettingRow> rows = new List<GameSettingRow>();
 
+    void Start()
+    {
+        scrollRect.onValueChanged.AddListener(_ => tooltip.Hide());
+    }
+
     void OnEnable()
     {
-        // The page is briefly active while the scene loads, before the settings exist
         if (GameSettings.Instance == null || !GameSettings.Instance.IsSpawned) { return; }
 
         if (rows.Count == 0)
@@ -50,7 +55,7 @@ public class GameSettingsUI : MonoBehaviour
 
             GameSettingRow prefab = definition.Type == GameSettingType.Choice ? choiceRowPrefab : numberRowPrefab;
             GameSettingRow row = Instantiate(prefab, content);
-            row.Setup(definition);
+            row.Setup(definition, tooltip);
             rows.Add(row);
         }
     }

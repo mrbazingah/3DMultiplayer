@@ -63,15 +63,11 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 - `GameObject.SetActive(false)` in `Awake` stops children's `Start` from running until they're shown. Don't set references a hidden object needs in its own `Start`.
 - If Multiplayer Play Mode clones break, delete `3D Multiplayer/Library/VP` and reopen the project.
 
-## Agent workflow
+## Model workflow
 
-Always divide work that changes the project between subagents, all running **Opus 5.6**:
-
-1. **Planner** (one agent): investigates and writes the plan. Changes nothing.
-2. **Builder** (one agent): makes the changes from the plan and verifies them. Also applies the review fixes.
-3. **Reviewer** (one agent): checks the code and networking, and tests the UI, scene and runtime in the Unity editor. Does not edit project files.
-
-The main session coordinates them, takes open gameplay decisions to the owner, and reports the results. Only one agent drives the Unity editor at a time.
+- Don't use subagents. Do the work in the main session.
+- The owner runs `/model opusplan`: Opus plans (in plan mode) and Sonnet carries out the plan.
+- No reviewer or tester agents.
 
 ## Working with the owner
 

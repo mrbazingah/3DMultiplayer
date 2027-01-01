@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Used by both the number row and the choice row prefab, each only has the references for its own type
 public class GameSettingRow : MonoBehaviour
 {
     [SerializeField] TextMeshProUGUI labelText;
@@ -12,7 +12,6 @@ public class GameSettingRow : MonoBehaviour
     [SerializeField] TMP_InputField inputField;
     [SerializeField] Button minusButton;
     [SerializeField] Button plusButton;
-    [SerializeField] TextMeshProUGUI unitText;
     [Header("Choice")]
     [SerializeField] Button optionTemplate;
     [SerializeField] Color selectedColor;
@@ -26,14 +25,15 @@ public class GameSettingRow : MonoBehaviour
 
     GameSettingDefinition definition;
 
-    public void Setup(GameSettingDefinition newDefinition)
+    public void Setup(GameSettingDefinition newDefinition, SettingTooltip tooltip)
     {
         definition = newDefinition;
         labelText.text = definition.Label;
+        AddDescription(gameObject, definition.Description, tooltip);
 
         if (definition.Type == GameSettingType.Choice)
         {
-            CreateOptions();
+            CreateOptions(tooltip);
         }
         else
         {
@@ -43,15 +43,28 @@ public class GameSettingRow : MonoBehaviour
 
     void SetupNumber()
     {
-        unitText.text = definition.Unit;
+        if (definition.IsTime)
+        {
+            inputField.contentType = TMP_InputField.ContentType.Standard;
+        }
+        else
+        {
+            inputField.contentType = definition.AllowDecimals ? TMP_InputField.ContentType.DecimalNumber : TMP_InputField.ContentType.IntegerNumber;
+        }
 
-        inputField.contentType = definition.AllowDecimals ? TMP_InputField.ContentType.DecimalNumber : TMP_InputField.ContentType.IntegerNumber;
         inputField.onEndEdit.AddListener(OnNumberEntered);
         minusButton.onClick.AddListener(() => ChangeNumber(-definition.Step));
         plusButton.onClick.AddListener(() => ChangeNumber(definition.Step));
     }
 
-    void CreateOptions()
+    void AddDescription(GameObject hoverObject, string description, SettingTooltip tooltip)
+    {
+        if (string.IsNullOrEmpty(description)) { return; }
+
+        hoverObject.AddComponent<SettingTooltipTrigger>().Setup(tooltip, description);
+    }
+
+    void CreateOptions(SettingTooltip tooltip)
     {
         for (int i = 0; i < definition.Options.Length; i++)
         {
@@ -62,6 +75,7 @@ public class GameSettingRow : MonoBehaviour
             button.gameObject.SetActive(true);
             button.GetComponentInChildren<TextMeshProUGUI>().text = option.IsAvailable ? option.Label : option.Label + " (coming soon)";
             button.onClick.AddListener(() => GameSettings.Instance.SetValue(definition.Id, optionIndex));
+            AddDescription(button.gameObject, option.Description, tooltip);
             optionButtons.Add(button);
         }
     }
@@ -74,16 +88,46 @@ public class GameSettingRow : MonoBehaviour
 
     void OnNumberEntered(string text)
     {
-        // Hiding the menu while typing also ends the edit, which should not apply a half-typed number
         if (!inputField.gameObject.activeInHierarchy) { return; }
 
-        if (float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out float value))
+        if (TryReadValue(text, out float value))
         {
             GameSettings.Instance.SetValue(definition.Id, value);
         }
 
-        // Also puts the current value back if the text was invalid
         Refresh();
+    }
+
+    bool TryReadValue(string text, out float value)
+    {
+        if (!definition.IsTime)
+        {
+            return float.TryParse(text.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        }
+
+        value = 0f;
+        MatchCollection numbers = Regex.Matches(text, "[0-9]+");
+        if (numbers.Count == 0 || numbers.Count > 2) { return false; }
+
+        // A single number is seconds, unless it is written as minutes
+        float first = float.Parse(numbers[0].Value, CultureInfo.InvariantCulture);
+        bool hasMinutes = numbers.Count == 2 || text.ToLowerInvariant().Contains("m");
+        value = hasMinutes ? first * 60f : first;
+
+        if (numbers.Count == 2)
+        {
+            value += float.Parse(numbers[1].Value, CultureInfo.InvariantCulture);
+        }
+
+        return true;
+    }
+
+    string GetValueText(float value)
+    {
+        if (!definition.IsTime) { return value.ToString("0.##", CultureInfo.InvariantCulture); }
+
+        int seconds = Mathf.RoundToInt(value);
+        return $"{seconds / 60} min {seconds % 60} sec";
     }
 
     public void Refresh()
@@ -103,7 +147,7 @@ public class GameSettingRow : MonoBehaviour
 
         if (!inputField.isFocused)
         {
-            inputField.SetTextWithoutNotify(value.ToString("0.##", CultureInfo.InvariantCulture));
+            inputField.SetTextWithoutNotify(GetValueText(value));
         }
     }
 

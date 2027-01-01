@@ -252,6 +252,7 @@ MonoBehaviour:
   - <Id>k__BackingField: GameMode
     <Section>k__BackingField: Game mode
     <Label>k__BackingField: Mode
+    <Description>k__BackingField: 
     <Type>k__BackingField: 1
     <DefaultValue>k__BackingField: 0
     <Min>k__BackingField: 0
@@ -259,15 +260,20 @@ MonoBehaviour:
     <Step>k__BackingField: 0
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
-    <Unit>k__BackingField: 
+    <IsTime>k__BackingField: 0
     <Options>k__BackingField:
     - <Label>k__BackingField: Elimination
       <IsAvailable>k__BackingField: 1
+      <Description>k__BackingField: Players are split into Hunters and Hiders. Hunters
+        win if they eliminate every Hider before the search time runs out.
     - <Label>k__BackingField: Infection
       <IsAvailable>k__BackingField: 0
+      <Description>k__BackingField: One player starts as the Hunter. Every Hider
+        who is eliminated becomes a Hunter too.
   - <Id>k__BackingField: TeamSelection
     <Section>k__BackingField: Game mode
     <Label>k__BackingField: Teams
+    <Description>k__BackingField: 
     <Type>k__BackingField: 1
     <DefaultValue>k__BackingField: 0
     <Min>k__BackingField: 0
@@ -275,15 +281,20 @@ MonoBehaviour:
     <Step>k__BackingField: 0
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
-    <Unit>k__BackingField: 
+    <IsTime>k__BackingField: 0
     <Options>k__BackingField:
     - <Label>k__BackingField: Random
       <IsAvailable>k__BackingField: 1
+      <Description>k__BackingField: Teams are picked at random and split evenly.
+        With an odd number of players there is one more Hider.
     - <Label>k__BackingField: Players choose
       <IsAvailable>k__BackingField: 1
+      <Description>k__BackingField: Everyone picks their own team before each round.
   - <Id>k__BackingField: HideTime
     <Section>k__BackingField: Round
     <Label>k__BackingField: Hide time
+    <Description>k__BackingField: How long the Hiders have to hide. The Hunters wait
+      in the lobby until it is over.
     <Type>k__BackingField: 0
     <DefaultValue>k__BackingField: 30
     <Min>k__BackingField: 5
@@ -291,11 +302,13 @@ MonoBehaviour:
     <Step>k__BackingField: 5
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
-    <Unit>k__BackingField: sec
+    <IsTime>k__BackingField: 1
     <Options>k__BackingField: []
   - <Id>k__BackingField: SearchTime
     <Section>k__BackingField: Round
     <Label>k__BackingField: Search time
+    <Description>k__BackingField: How long the Hunters have to find every Hider.
+      If it runs out, the Hiders win.
     <Type>k__BackingField: 0
     <DefaultValue>k__BackingField: 300
     <Min>k__BackingField: 30
@@ -303,11 +316,13 @@ MonoBehaviour:
     <Step>k__BackingField: 30
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
-    <Unit>k__BackingField: sec
+    <IsTime>k__BackingField: 1
     <Options>k__BackingField: []
   - <Id>k__BackingField: MaxDecoys
     <Section>k__BackingField: Round
     <Label>k__BackingField: Prop decoys at once
+    <Description>k__BackingField: How many decoys each Hider can have out at the
+      same time.
     <Type>k__BackingField: 0
     <DefaultValue>k__BackingField: 2
     <Min>k__BackingField: 0
@@ -315,7 +330,7 @@ MonoBehaviour:
     <Step>k__BackingField: 1
     <AllowDecimals>k__BackingField: 0
     <MaxIsSearchTime>k__BackingField: 0
-    <Unit>k__BackingField: 
+    <IsTime>k__BackingField: 0
     <Options>k__BackingField: []
   playerPrefab: {fileID: 4758921692806444336, guid: bc74c6b8e9a4cce48a8ab063ad017955, type: 3}
 --- !u!1 &3809994238605033103
