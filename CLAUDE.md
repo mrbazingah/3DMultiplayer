@@ -19,12 +19,15 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 | `Scripts/Player/Abilities/` | `Ability` base class and every ability (`DecoyAbility`, `InvisAbility`, `GrenadeAbility`, ...) |
 | `Scripts/Player/UI/` | `PlayerUIManager`, `InputIndicator` |
 | `Scripts/Props/` | `Prop`, `PropRegistry` |
+| `Scripts/World/` | `Door` |
 | `Scripts/UI/` | Lobby and main menu UI, `Rebind/` for key rebinding |
 | `Scripts/Tools/` | `TagReference` (serializable tag field) |
 | `Scripts/Editor/` | Editor-only tools: `TagReferenceDrawer`, Prop Registration Tool (`Tools > Prop Registration Tool`) |
 | `Scripts/Z_Unused/` | Old code kept for reference. Not used; don't build on it. |
 | `Assets/Graphics/`, `Particles/` | Third-party Asset Store packs. Don't edit their scripts; copy or wrap instead. |
 | `Prefabs/Player/Player.prefab` | The networked player. Holds almost every player component and the player UI. |
+| `Prefabs/Environment/` | The map's rooms: `Bedroom_01`, `Bathroom`, `Kitchen`, `Living_Room` (includes the dining area), `Hallway`, and `Doorway` |
+| `Prefabs/Props/` | Registered props that players can turn into |
 | `Prefabs/UI/` | Local UI prefabs: game setting rows and team selection player chips |
 | `DefaultNetworkPrefabs.asset` | The Network Prefabs list the NetworkManager uses |
 | `Input System/InputSystem_Actions.inputactions` | All input actions |
@@ -54,10 +57,21 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 - **Project-wide Actions must stay set to None** in Project Settings > Input System. If it's set, every action map is enabled at once and inputs like pause fire twice.
 - The action maps are `Player`, `Spectator` and `UI`. `PlayerMovement.SetSpectating` switches between `Player` and `Spectator` with `SwitchCurrentActionMap`. An action both maps need (look, zoom, pause) must be in both.
 
+## Map and props
+
+- The map is the `Map` object in Game Scene. Each room is a prefab in `Prefabs/Environment/`; edit the prefab, not the instance in the scene.
+- Ceilings are at about 2.9 m (2.75 m in the bathroom) and walls are 0.1 m thick. The player's collider is 0.5 m wide, so keep walkways wider than that.
+- Furniture is on the `Ground` layer and static. Objects that could become props stay **non-static**, because the Prop Registration Tool skips static ones.
+- Shelves, tables and other furniture that props sit in or under need a non-convex `MeshCollider`. A box or convex collider fills the gaps and blocks players from aiming at the props.
+- The owner registers new props with `Tools > Prop Registration Tool`. Don't add objects to `PropRegistry` or `Prop.PropType` unless asked.
+- The front door in `Hallway` is decoration: no `Door` script or `NetworkObject`, so it can't open.
+- `Lantern.prefab` has empty material slots (shows pink) and a light with intensity 50. Don't place it until it's fixed.
+
 ## Unity gotchas in this repo
 
 - Move or rename assets in the Unity Project window, never in the file system, so the `.meta` GUIDs move with them.
 - `Fonts/kingsbridge cd rg SDF.asset` is a **Static** font with all 392 of the font's characters already in its atlas, so it no longer changes when the game runs. Don't set it back to Dynamic. If the `.otf` is replaced, the atlas has to be generated again with every character.
+- Don't call `AssetDatabase.SaveAssets()` from editor code. It also rewrites Asset Store materials that Unity upgraded in memory. Save only the changed asset with `SaveAssetIfDirty`.
 - NGO rewrites `GlobalObjectIdHash` / `m_InScenePlaced` in prefabs depending on how they were last saved. This is noise; it's harmless.
 - The War FX package (`Assets/Graphics/JMO Assets/WarFX`) is stored in Unity's binary format, so its diffs can't be read.
 - `GameObject.SetActive(false)` in `Awake` stops children's `Start` from running until they're shown. Don't set references a hidden object needs in its own `Start`.
