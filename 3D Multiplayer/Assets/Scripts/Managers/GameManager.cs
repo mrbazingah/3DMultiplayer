@@ -188,7 +188,7 @@ public class GameManager : NetworkBehaviour
             if (time != currentHideTimeInt)
             {
                 currentHideTimeInt = time;
-                UpdateTimerTextRpc("Hunters coming in: ", time.ToString());
+                UpdateTimerTextRpc("Hunters coming in: ", GameSettings.GetTimeText(time));
             }
         }
         else
@@ -215,7 +215,7 @@ public class GameManager : NetworkBehaviour
             if (time != currentSearchTimeInt)
             {
                 currentSearchTimeInt = time;
-                UpdateTimerTextRpc("Time left: ", time.ToString());
+                UpdateTimerTextRpc("Time left: ", GameSettings.GetTimeText(time));
             }
         }
         else

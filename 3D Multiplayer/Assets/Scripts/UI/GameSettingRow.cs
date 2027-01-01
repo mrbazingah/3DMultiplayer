@@ -88,8 +88,7 @@ public class GameSettingRow : MonoBehaviour
     {
         if (!definition.IsTime) { return value.ToString("0.##", CultureInfo.InvariantCulture); }
 
-        int seconds = Mathf.RoundToInt(value);
-        return seconds < 60 ? $"{seconds}s" : $"{seconds / 60}m {seconds % 60}s";
+        return GameSettings.GetTimeText(Mathf.RoundToInt(value));
     }
 
     public void Refresh()

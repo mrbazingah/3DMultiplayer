@@ -129,6 +129,11 @@ public class GameSettings : NetworkBehaviour
         return allDefinitions;
     }
 
+    public static string GetTimeText(int seconds)
+    {
+        return seconds < 60 ? $"{seconds}s" : $"{seconds / 60}m {seconds % 60}s";
+    }
+
     public bool CanEdit()
     {
         if (!IsSpawned || !IsServer || GameManager.Instance.GetGameStarted()) { return false; }
