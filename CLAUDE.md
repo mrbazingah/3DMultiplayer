@@ -57,7 +57,7 @@ The Unity project lives in `3D Multiplayer/`, not the repo root. Build scenes: `
 ## Unity gotchas in this repo
 
 - Move or rename assets in the Unity Project window, never in the file system, so the `.meta` GUIDs move with them.
-- `Fonts/kingsbridge cd rg SDF.asset` gets rewritten every time the game runs, because TextMeshPro regenerates its dynamic atlas. Revert it before committing: `git checkout origin/main -- "3D Multiplayer/Assets/Fonts/kingsbridge cd rg SDF.asset"`.
+- `Fonts/kingsbridge cd rg SDF.asset` is a **Static** font with all 392 of the font's characters already in its atlas, so it no longer changes when the game runs. Don't set it back to Dynamic. If the `.otf` is replaced, the atlas has to be generated again with every character.
 - NGO rewrites `GlobalObjectIdHash` / `m_InScenePlaced` in prefabs depending on how they were last saved. This is noise; it's harmless.
 - The War FX package (`Assets/Graphics/JMO Assets/WarFX`) is stored in Unity's binary format, so its diffs can't be read.
 - `GameObject.SetActive(false)` in `Awake` stops children's `Start` from running until they're shown. Don't set references a hidden object needs in its own `Start`.
