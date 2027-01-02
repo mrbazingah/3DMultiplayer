@@ -1713,7 +1713,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1925025101601780163, guid: e93de57625adc394ba0361fbd47ebbcc, type: 3}
       propertyPath: GlobalObjectIdHash
-      value: 1052922126
+      value: 31211620
       objectReference: {fileID: 0}
     - target: {fileID: 4832914731295941290, guid: e93de57625adc394ba0361fbd47ebbcc, type: 3}
       propertyPath: m_Name
@@ -1828,6 +1828,14 @@ PrefabInstance:
     - target: {fileID: 2918144805299980512, guid: 817d9036e78eff84e8edc80026ee8f41, type: 3}
       propertyPath: m_Name
       value: Prop_Pouffes_02
+      objectReference: {fileID: 0}
+    - target: {fileID: 2918144805299980512, guid: 817d9036e78eff84e8edc80026ee8f41, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 2918144805299980512, guid: 817d9036e78eff84e8edc80026ee8f41, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2169,6 +2177,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1798289171484975783, guid: 17040e010b1c47746a9ad01ba1a57688, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7766013724519786762, guid: 17040e010b1c47746a9ad01ba1a57688, type: 3}
+      propertyPath: m_InScenePlaced
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7766013724519786762, guid: 17040e010b1c47746a9ad01ba1a57688, type: 3}
+      propertyPath: GlobalObjectIdHash
+      value: 860292010
+      objectReference: {fileID: 0}
+    - target: {fileID: 7766013724519786762, guid: 17040e010b1c47746a9ad01ba1a57688, type: 3}
+      propertyPath: SceneMigrationSynchronization
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
